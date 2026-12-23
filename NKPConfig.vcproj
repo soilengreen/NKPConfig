@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="7.10"
+	Name="NKPConfig"
+	ProjectGUID="{3B9F31FB-6C64-4216-9B0A-B82FCF6F98CB}"
+	Keyword="XboxProj">
+	<Platforms>
+		<Platform
+			Name="Xbox"/>
+	</Platforms>
+	<Configurations>
+		<Configuration
+			Name="Release|Xbox"
+			OutputDirectory="Release"
+			IntermediateDirectory="Release"
+			ConfigurationType="1"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="2"
+				PreprocessorDefinitions="NDEBUG;_XBOX"
+				StringPooling="TRUE"
+				RuntimeLibrary="0"
+				BufferSecurityCheck="FALSE"
+				EnableFunctionLevelLinking="TRUE"
+				UsePrecompiledHeader="0"
+				WarningLevel="3"
+				DebugInformationFormat="0"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="xapilib.lib d3d8.lib xboxkrnl.lib"
+				OutputFile="$(OutDir)/$(ProjectName).exe"
+				LinkIncremental="1"
+				GenerateDebugInformation="FALSE"
+				OptimizeReferences="2"
+				EnableCOMDATFolding="2"
+				SetChecksum="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Title image"
+				CommandLine="bundler titleimage.rdf -o $(OutDir)\titleimage.xbx"/>
+			<Tool
+				Name="XboxDeploymentTool"
+				RemotePath="xE:\NKPConfig\default.xbe"/>
+			<Tool
+				Name="XboxImageTool"
+				FileName="$(OutDir)/default.xbe"
+				TitleImage="$(OutDir)\titleimage.xbx"
+				TitleID="0x4E4B0012"
+				StackSize="65536"
+				IncludeDebugInfo="FALSE"
+				NoLibWarn="TRUE"/>
+		</Configuration>
+	</Configurations>
+	<References>
+	</References>
+	<Files>
+		<Filter
+			Name="Source Files"
+			Filter="cpp;c">
+			<File
+				RelativePath=".\nkpconfig.cpp">
+			</File>
+			<File
+				RelativePath=".\nkpini.cpp">
+			</File>
+			<File
+				RelativePath=".\ccipatch.cpp">
+			</File>
+		</Filter>
+		<Filter
+			Name="Header Files"
+			Filter="h">
+			<File
+				RelativePath=".\font.h">
+			</File>
+			<File
+				RelativePath=".\nkpini.h">
+			</File>
+			<File
+				RelativePath=".\ccipatch.h">
+			</File>
+		</Filter>
+	</Files>
+	<Globals>
+	</Globals>
+</VisualStudioProject>

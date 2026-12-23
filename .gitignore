@@ -1,0 +1,14 @@
+# build output
+obj/
+Release/
+Debug/
+*.xbe
+*.exe
+*.map
+*.xbx
+# Visual Studio
+*.ncb
+*.suo
+*.user
+# logs
+errores.txt
