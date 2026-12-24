@@ -1,5 +1,5 @@
 // ccipatch.cpp - patch of the CCI loader (Repackinator "Hermes attach")
-// NKPConfig 1.8 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.0 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 //
 // Copyright (C) 2026 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it

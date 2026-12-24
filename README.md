@@ -8,9 +8,10 @@ file browser and patch the CCI loaders of your games, all without a PC.
 
 ## Features
 
-- **All the settings of `nkpatcher.ini`** (NKPatcher 1.2 U17 or later), with
-  the same rules as NKPatcher, so it never writes a value that is not valid:
-  LED, FAN, VIDEO, FLICKER, SHADOWC, HDD, DASH, DUALBOOT, LED_DUALBOOT,
+- **All the settings of `nkpatcher.ini`** (NKPatcher 1.2 U17 or later;
+  BIOSCHECK needs U20), with the same rules as NKPatcher, so it never writes
+  a value that is not valid:
+  LED, FAN, VIDEO, FLICKER, SHADOWC, HDD, BIOSCHECK, DASH, DUALBOOT, LED_DUALBOOT,
   DASH_DUALBOOT, IGR_DASH, IGR_GAME, IGR_FULL.
 - **File browser** for `DASH` / `DASH_DUALBOOT`: drives C, E, F, G, folders and
   only `.xbe` files. On-screen keyboard as well.

@@ -1,5 +1,5 @@
 // nkpconfig.cpp - NKPConfig: editor of E:\NKP12\nkpatcher.ini on the Xbox
-// NKPConfig 1.8 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.0 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 //
 // Copyright (C) 2026 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
@@ -30,7 +30,7 @@
 #include "ccipatch.h"
 #include "font.h"
 
-#define APP_TITLE	"NKPConfig 1.8 - NKPatcher 1.2 settings"
+#define APP_TITLE	"NKPConfig 2.0 - NKPatcher 1.2 settings"
 #define INI_PATH	"E:\\NKP12\\nkpatcher.ini"
 #define BAK_PATH	"E:\\NKP12\\nkpatcher.bak"
 #define NKP_DIR		"E:\\NKP12"
@@ -401,14 +401,14 @@ static void wait_release()
 // ---------------------------------------------------------------------------
 
 enum {
-	K_LED, K_FAN, K_VIDEO, K_FLICKER, K_SHADOWC, K_HDD, K_DASH,
+	K_LED, K_FAN, K_VIDEO, K_FLICKER, K_SHADOWC, K_HDD, K_BIOSCHECK, K_DASH,
 	K_DUALBOOT, K_LEDDUAL, K_DASHDUAL, K_IGRDASH, K_IGRGAME, K_IGRFULL,
 	K_CCI,		// not in nkpatcher.ini: tool for the CCI loaders
 	K_COUNT
 };
 
 static const char *const g_key_name[K_COUNT] = {
-	"LED", "FAN", "VIDEO", "FLICKER", "SHADOWC", "HDD", "DASH",
+	"LED", "FAN", "VIDEO", "FLICKER", "SHADOWC", "HDD", "BIOSCHECK", "DASH",
 	"DUALBOOT", "LED_DUALBOOT", "DASH_DUALBOOT", "IGR_DASH", "IGR_GAME",
 	"IGR_FULL", "CCI LOADERS"
 };
@@ -420,6 +420,7 @@ static const char *const g_key_help[K_COUNT][2] = {
 	{ "Flicker filter: 0 = default,", "1 to 5 = force it with that value." },
 	{ "ShadowC: 1 = on, 0 = off.", "" },
 	{ "Partitions: 1 = F takes the rest of the disk,", "2 = F up to 137 GB and G the rest (must match the disk)." },
+	{ "BIOS check: 1 = on (hacked BIOS: no patches, only the dash).", "0 = off: always patch. A hacked BIOS will NOT boot then!" },
 	{ "First dash on normal boot (C: E: F: G: X: Y: Z: or \\Device\\...).", "A: browse for the .xbe   Y: type it (on-screen keyboard)" },
 	{ "Dual boot (switch on with the tray open): 1 = on, 0 = off.", "" },
 	{ "LED colour in dual boot mode.", "Left/Right: colour name." },
@@ -463,6 +464,7 @@ static void value_text(int k, char *out)
 	case K_FLICKER:	 if (g_ini.flicker == 0) strcpy(out, "0  (default)"); else sprintf(out, "%d", g_ini.flicker); break;
 	case K_SHADOWC:	 sprintf(out, "%d  (%s)", g_ini.shadowc, g_ini.shadowc ? "on" : "off"); break;
 	case K_HDD:	 sprintf(out, "%d  (%s)", g_ini.hdd, g_ini.hdd == 1 ? "F" : "F + G"); break;
+	case K_BIOSCHECK: sprintf(out, "%d  (%s)", g_ini.bioscheck, g_ini.bioscheck ? "on" : "off"); break;
 	case K_DASH:	 strcpy(out, g_ini.dash); break;
 	case K_DUALBOOT: sprintf(out, "%d  (%s)", g_ini.dualboot, g_ini.dualboot ? "on" : "off"); break;
 	case K_LEDDUAL:	 strcpy(out, g_ini.led_dual); break;
@@ -521,6 +523,11 @@ static void change(int k, int d)
 	case K_SHADOWC:	 g_ini.shadowc ^= 1; break;
 	case K_DUALBOOT: g_ini.dualboot ^= 1; break;
 	case K_HDD:	 g_ini.hdd = g_ini.hdd == 1 ? 2 : 1; break;
+	case K_BIOSCHECK:
+		g_ini.bioscheck ^= 1;
+		if (!g_ini.bioscheck)
+			status("BIOSCHECK 0: with a hacked BIOS the console will not boot.", C_WARN);
+		break;
 	}
 }
 
@@ -566,9 +573,9 @@ static void draw_list(int sel, int top)
 		text(COL(16), y, v, C_VALUE);
 	}
 	(void)top;
-	fill(COL(0), ROW(17) + 6, SCR_W - 2 * MARGIN_X, 2, C_DIM);
-	text(COL(0), ROW(18), g_key_help[sel][0], C_TEXT);
-	text(COL(0), ROW(19), g_key_help[sel][1], C_DIM);
+	fill(COL(0), ROW(18) + 6, SCR_W - 2 * MARGIN_X, 2, C_DIM);
+	text(COL(0), ROW(19), g_key_help[sel][0], C_TEXT);
+	text(COL(0), ROW(20), g_key_help[sel][1], C_DIM);
 	if (g_status[0])
 		text(COL(0), ROW(21), g_status, g_status_color);
 	text(COL(0), ROW(23), "Up/Down: select   Left/Right: change   A: edit", C_DIM);

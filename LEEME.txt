@@ -1,6 +1,11 @@
-NKPConfig 1.8 - editor de nkpatcher.ini para la Xbox
+NKPConfig 2.0 - editor de nkpatcher.ini para la Xbox
 NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 =============================================================================
+
+ 2.0: FAN por defecto = default (0, el 20 % de fabrica) en vez de 64 %,
+ si no hay nkpatcher.ini o no trae una linea FAN valida.
+ 1.9: nueva linea BIOSCHECK (1 = comprobar la BIOS, 0 = no; NKPatcher 1.2
+ U20). Al ponerla a 0 avisa: con una BIOS hackeada la consola no arrancaria.
 
 QUE ES
 ------

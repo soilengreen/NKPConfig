@@ -1,5 +1,5 @@
 // nkpini.cpp - read / check / write nkpatcher.ini (NKPatcher 1.2)
-// NKPConfig 1.8 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.0 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 //
 // Copyright (C) 2026 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
@@ -147,11 +147,12 @@ void nkpini_defaults(NkpIni *ini)
 {
 	memset(ini, 0, sizeof(*ini));
 	copy(ini->led, "GREEN", sizeof(ini->led));
-	ini->fan = 64;
+	ini->fan = 0;			// default (factory 20 %)
 	ini->video = 0;
 	ini->flicker = 0;
 	ini->shadowc = 1;
 	ini->hdd = 1;
+	ini->bioscheck = 1;
 	copy(ini->dash, "E:\\dashboards\\unleashx\\default.xbe", sizeof(ini->dash));
 	ini->dualboot = 1;
 	copy(ini->led_dual, "ORANGE", sizeof(ini->led_dual));
@@ -195,6 +196,9 @@ static void set_key(NkpIni *ini, const char *key, char *val)
 	} else if (same(key, "HDD")) {
 		v = dec(u);
 		if (v == 1 || v == 2) ini->hdd = v;
+	} else if (same(key, "BIOSCHECK")) {
+		v = dec(u);
+		if (v == 0 || v == 1) ini->bioscheck = v;
 	} else if (same(key, "DASH")) {
 		if (nkpini_path_valid(val)) copy(ini->dash, val, sizeof(ini->dash));
 	} else if (same(key, "DASH_DUALBOOT")) {
@@ -295,6 +299,13 @@ int nkpini_save(const NkpIni *ini, const char *path)
 	L(";   1 = F takes the rest of the disk");
 	L(";   2 = F up to 137 GB and G the rest");
 	fprintf(f, "HDD = %d\r\n\r\n", ini->hdd);
+	L("; BIOS check: 1 = check that the BIOS is an original Microsoft one. With a");
+	L(";                 hacked BIOS NKPatcher patches nothing and only starts the");
+	L(";                 dash.");
+	L(";             0 = do not check: NKPatcher always patches the kernel.");
+	L(";                 WARNING: with a hacked BIOS the console will not boot");
+	L(";                 (set it back to 1 by FTP or from a rescue dash).");
+	fprintf(f, "BIOSCHECK = %d\r\n\r\n", ini->bioscheck);
 	L("; First dash on normal boot.");
 	L("; Drives C: E: F: G: X: Y: Z: (or a full path \\Device\\...).");
 	L("; If it does not exist, NKPatcher tries the other dashes in config.inc.");
