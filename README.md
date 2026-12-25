@@ -4,8 +4,6 @@ On-console editor of `E:\NKP12\nkpatcher.ini` for **NKPatcher 1.2** (original Xb
 Change every NKPatcher setting with the controller, pick dashboards with a
 file browser and patch the CCI loaders of your games, all without a PC.
 
-![icon](default.jpg)
-
 ## Features
 
 - **All the settings of `nkpatcher.ini`** (NKPatcher 1.2 U17 or later;
@@ -30,7 +28,8 @@ file browser and patch the CCI loaders of your games, all without a PC.
 | Button | Settings list |
 |---|---|
 | Up / Down | choose a setting |
-| Left / Right | change the value |
+| Left / Right | change the value (not BIOSCHECK, HDD, SHADOWC) |
+| LT + A | BIOSCHECK, HDD, SHADOWC: change (beware) |
 | LT / RT | FAN in steps of 10 % |
 | A | DASH: file browser · IGR: capture · CCI LOADERS: patch / restore |
 | Y | DASH: on-screen keyboard |
@@ -40,8 +39,13 @@ file browser and patch the CCI loaders of your games, all without a PC.
 
 ## Install
 
-Copy `default.xbe` and `default.jpg` to an application folder, for example
-`E:\Apps\NKPConfig`, and launch it from your dashboard.
+`make_nkpconfig.bat` leaves everything in the `NKPConfig` folder: copy it to
+the Xbox, for example to `E:\Apps\`, and launch `default.xbe`.
+
+It holds `default.jpg` (icon for the dashboards) and, for **XBMC4Gamers**,
+`default.tbn`, `fanart.jpg`, `icon.png` and the `_resources` folder (artwork,
+screenshots and the `default.xml` synopsis), all unpacked from
+`_resources.zip`. Enable the _Resources settings in XBMC4Gamers.
 
 ## Building
 
@@ -51,7 +55,7 @@ You need the **Microsoft Xbox Development Kit (XDK)** with Visual Studio .NET
 - `make_nkpconfig.bat` (double click works if the `XDK` variable is set), or
 - open `NKPConfig.vcproj` and build `Release | Xbox`.
 
-The result is `default.xbe` (Title ID `4E4B0012`) with the icon inside
+The result is `NKPConfig\default.xbe` (Title ID `4E4B0012`) with the icon inside
 (`titleimage.bmp` → `bundler` → `/TITLEIMAGE`).
 
 ## Files
@@ -62,7 +66,9 @@ The result is `default.xbe` (Title ID `4E4B0012`) with the icon inside
 | `nkpini.cpp/.h` | read, check and write `nkpatcher.ini` (plain C) |
 | `ccipatch.cpp/.h` | CCI loader patch with its own SHA1 (plain C) |
 | `font.h` | 8x16 font from DejaVu Sans Mono |
-| `default.jpg`, `titleimage.bmp`, `titleimage.rdf` | icon for the dashboards and for the XBE |
+| `titleimage.bmp`, `titleimage.rdf` | icon inside the XBE |
+| `unzip_store.vbs` | unpacks `_resources.zip` (made with no compression) when building |
+| `_resources.zip` | `default.jpg` (icon for the dashboards) and the XBMC4Gamers artwork, screenshots and synopsis (unpacked by `make_nkpconfig.bat`) |
 | `LEEME.txt` | full notes (Spanish) |
 
 ## Credits

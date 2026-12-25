@@ -1,5 +1,6 @@
 # build output
 obj/
+/NKPConfig/
 Release/
 Debug/
 *.xbe

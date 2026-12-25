@@ -1,11 +1,16 @@
 @echo off
 rem ==========================================================================
 rem  make_nkpconfig.bat - builds NKPConfig (default.xbe) with the Xbox SDK (XDK)
-rem  NKPConfig 2.0 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+rem  NKPConfig 2.15 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 rem
 rem  It can be run with a double click: if cl is not in the PATH, the XDK
 rem  environment is set from the XDK variable (the XDK installation folder).
 rem  (Or open NKPConfig.vcproj with Visual Studio .NET 2003.)
+rem
+rem  Result: the folder NKPConfig\ with default.xbe and the contents of
+rem  _resources.zip (default.jpg, default.tbn, fanart.jpg, icon.png and
+rem  _resources\ for XBMC4Gamers), ready to copy to the Xbox (E:\Apps\).
+rem  The zip is unpacked by unzip_store.vbs (it must have no compression).
 rem ==========================================================================
 
 where cl >nul 2>nul
@@ -41,11 +46,32 @@ if errorlevel 1 (
     set "TITLEIMG=/TITLEIMAGE:obj\titleimage.xbx"
 )
 
-imagebld /nologo /STACK:65536 /TESTNAME:"NKPConfig" /TESTID:0x4E4B0012 %TITLEIMG% /OUT:default.xbe obj\NKPConfig.exe
+rem  output folder NKPConfig\ (emptied first)
+if exist NKPConfig rmdir /s /q NKPConfig
+mkdir NKPConfig
 if errorlevel 1 goto error
 
+imagebld /nologo /STACK:65536 /TESTNAME:"NKPConfig" /TESTID:0x4E4B0012 %TITLEIMG% /OUT:NKPConfig\default.xbe obj\NKPConfig.exe
+if errorlevel 1 goto error
+
+rem  _resources.zip -> NKPConfig\ with unzip_store.vbs (the zip must be made
+rem  with no compression, "store"; it does not need the zip support of Windows)
+if not exist _resources.zip (
+    echo.
+    echo  WARNING: _resources.zip not found, NKPConfig\ has only default.xbe.
+    goto done
+)
+cscript //nologo unzip_store.vbs _resources.zip NKPConfig
+if errorlevel 1 (
+    echo.
+    echo  WARNING: _resources.zip was not unpacked, NKPConfig\ may be incomplete.
+    goto done
+)
+echo  _resources.zip unpacked into NKPConfig\
+
+:done
 echo.
-echo  default.xbe OK (NKPConfig)
+echo  NKPConfig\default.xbe OK
 goto end
 
 :error

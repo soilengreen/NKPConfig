@@ -1,7 +1,22 @@
-NKPConfig 2.0 - editor de nkpatcher.ini para la Xbox
+NKPConfig 2.15 - editor de nkpatcher.ini para la Xbox
 NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 =============================================================================
 
+ 2.15: _resources.zip va sin compresion (store) y lo descomprime
+ unzip_store.vbs (ADODB.Stream), sin depender del soporte zip de Windows,
+ que WinRAR o 7-Zip suelen desactivar. Si el zip se rehace, tiene que ser
+ sin compresion; si no, el .bat avisa con WARNING.
+ 2.14: default.jpg tambien va solo dentro de _resources.zip.
+ 2.13: el artwork de XBMC4Gamers ya solo va dentro de _resources.zip
+ (quitados del proyecto _resources\, default.tbn, fanart.jpg e icon.png).
+ 2.12: make_nkpconfig.bat deja todo listo en la subcarpeta NKPConfig\:
+ default.xbe y el contenido de _resources.zip (default.jpg, default.tbn,
+ fanart.jpg, icon.png y _resources\). Esa carpeta se copia entera a la Xbox.
+ 2.11: BIOSCHECK, HDD y SHADOWC solo cambian con LT + A. Con A solo o con
+ izquierda/derecha no cambian y sale un aviso (Beware) en naranja.
+ 2.1: artwork para XBMC4Gamers (default.tbn, fanart.jpg, icon.png y la
+ carpeta _resources con artwork, screenshots y default.xml). Se copian
+ junto a default.xbe; en XBMC4Gamers hay que activar los _Resources.
  2.0: FAN por defecto = default (0, el 20 % de fabrica) en vez de 64 %,
  si no hay nkpatcher.ini o no trae una linea FAN valida.
  1.9: nueva linea BIOSCHECK (1 = comprobar la BIOS, 0 = no; NKPatcher 1.2
@@ -20,13 +35,20 @@ FICHEROS
                       (C puro, sin cabeceras de la Xbox)
  ccipatch.cpp / .h    parche del loader CCI (el mismo que
                       parchear_loader_cci.bat; C puro, con su propio SHA1)
- default.jpg          icono para los dashes (256x256): chip de BIOS con un
-                      parche de patchwork, dibujado para NKPConfig
- titleimage.bmp       el mismo icono a 128x128, para meterlo dentro del XBE
+ titleimage.bmp       el icono (chip de BIOS con un parche de patchwork,
+                      dibujado para NKPConfig) a 128x128, dentro del XBE
  titleimage.rdf       receta para bundler (XDK): bmp -> titleimage.xbx (DXT1)
  COPYING              licencia GPL v2 (texto oficial en ingles)
  LICENSE-font.txt     licencia de la fuente (DejaVu / Bitstream Vera)
  README.md            portada para GitHub (en ingles)
+ unzip_store.vbs      descomprime _resources.zip (zip sin compresion) en
+                      NKPConfig\ al compilar
+ _resources.zip       default.jpg (icono 256x256 para los dashes) y el
+                      artwork para XBMC4Gamers (default.tbn,
+                      fanart.jpg, icon.png y _resources\ con portada, fondo,
+                      caja, disco, capturas y la ficha default.xml), dibujado
+                      para NKPConfig; make_nkpconfig.bat lo descomprime en
+                      NKPConfig\
  font.h               fuente de 8x16 (sacada de DejaVu Sans Mono, licencia
                       libre de Bitstream Vera / DejaVu)
  NKPConfig.vcproj     proyecto de Visual Studio .NET 2003 para el XDK
@@ -36,7 +58,8 @@ COMPILAR
 --------
  * Con Visual Studio .NET 2003 + XDK: abrir NKPConfig.vcproj, configuracion
    "Release | Xbox", Generar. El XBE sale en Release\default.xbe.
- * O con make_nkpconfig.bat (deja default.xbe en la carpeta). Desde la 1.6
+ * O con make_nkpconfig.bat: deja todo en la subcarpeta NKPConfig\
+   (default.xbe y lo de _resources.zip). Desde la 1.6
    tambien mete el icono dentro del XBE: bundler convierte titleimage.bmp en
    obj\titleimage.xbx e imagebld lo usa con /TITLEIMAGE. Si bundler falla,
    avisa y el XBE sale sin icono (todo lo demas igual).
@@ -51,12 +74,16 @@ COMPILAR
 
 USO
 ---
- Copia default.xbe y default.jpg (el icono para el dash) a una carpeta de
- aplicaciones, por ejemplo E:\Apps\NKPConfig, y lanzalo.
+ Con make_nkpconfig.bat: copia la carpeta NKPConfig\ entera a la Xbox,
+ por ejemplo a E:\Apps\, y lanza el default.xbe. Lleva default.jpg (icono
+ para los dashes) y default.tbn, fanart.jpg, icon.png y _resources\ para
+ XBMC4Gamers (alli hay que activar los _Resources).
+ Con Visual Studio: copia el default.xbe y descomprime _resources.zip al lado.
 
  Lista de ajustes:
    Arriba / Abajo      elegir ajuste (tambien el stick izquierdo)
-   Izquierda / Derecha cambiar el valor
+   Izquierda / Derecha cambiar el valor (no en BIOSCHECK, HDD, SHADOWC)
+   LT + A              BIOSCHECK, HDD, SHADOWC: cambiar (cuidado)
    LT / RT             FAN de 10 en 10
    A                   DASH / DASH_DUALBOOT: explorador de archivos
                        IGR_*: capturar una combinacion

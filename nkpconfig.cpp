@@ -1,5 +1,5 @@
 // nkpconfig.cpp - NKPConfig: editor of E:\NKP12\nkpatcher.ini on the Xbox
-// NKPConfig 2.0 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.15 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 //
 // Copyright (C) 2026 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
@@ -30,7 +30,7 @@
 #include "ccipatch.h"
 #include "font.h"
 
-#define APP_TITLE	"NKPConfig 2.0 - NKPatcher 1.2 settings"
+#define APP_TITLE	"NKPConfig 2.15 - NKPatcher 1.2 settings"
 #define INI_PATH	"E:\\NKP12\\nkpatcher.ini"
 #define BAK_PATH	"E:\\NKP12\\nkpatcher.bak"
 #define NKP_DIR		"E:\\NKP12"
@@ -418,9 +418,9 @@ static const char *const g_key_help[K_COUNT][2] = {
 	{ "Fan speed: default (20 %, factory) or 21 to 100 %.", "Left/Right: 1 %   LT/RT: 10 %" },
 	{ "Video: 0 = default, 1 = force 480p (component),", "2 = VGA (RGB + 480p). Kung Fu Chaos is never forced." },
 	{ "Flicker filter: 0 = default,", "1 to 5 = force it with that value." },
-	{ "ShadowC: 1 = on, 0 = off.", "" },
-	{ "Partitions: 1 = F takes the rest of the disk,", "2 = F up to 137 GB and G the rest (must match the disk)." },
-	{ "BIOS check: 1 = on (hacked BIOS: no patches, only the dash).", "0 = off: always patch. A hacked BIOS will NOT boot then!" },
+	{ "ShadowC: 1 = on, 0 = off.", "LT + A: change (beware)" },
+	{ "Partitions: 1 = F rest of the disk, 2 = F up to 137 GB + G.", "LT + A: change (beware)" },
+	{ "BIOS check: 1 = on (hacked BIOS: only the dash), 0 = off.", "LT + A: change (beware)" },
 	{ "First dash on normal boot (C: E: F: G: X: Y: Z: or \\Device\\...).", "A: browse for the .xbe   Y: type it (on-screen keyboard)" },
 	{ "Dual boot (switch on with the tray open): 1 = on, 0 = off.", "" },
 	{ "LED colour in dual boot mode.", "Left/Right: colour name." },
@@ -512,6 +512,22 @@ static void fan_step(int d)
 	}
 }
 
+// BIOSCHECK, HDD and SHADOWC only change with LT + A (2.11)
+static BOOL guarded(int k)
+{
+	return k == K_BIOSCHECK || k == K_HDD || k == K_SHADOWC;
+}
+
+static void beware(int k)
+{
+	if (k == K_BIOSCHECK)
+		status("Beware: BIOSCHECK can stop the console from booting. Hold LT + A.", C_WARN);
+	else if (k == K_HDD)
+		status("Beware: HDD can mount the disk partitions wrong. Hold LT + A.", C_WARN);
+	else
+		status("Beware: SHADOWC can affect the boot. Hold LT + A.", C_WARN);
+}
+
 static void change(int k, int d)
 {
 	switch (k) {
@@ -523,11 +539,7 @@ static void change(int k, int d)
 	case K_SHADOWC:	 g_ini.shadowc ^= 1; break;
 	case K_DUALBOOT: g_ini.dualboot ^= 1; break;
 	case K_HDD:	 g_ini.hdd = g_ini.hdd == 1 ? 2 : 1; break;
-	case K_BIOSCHECK:
-		g_ini.bioscheck ^= 1;
-		if (!g_ini.bioscheck)
-			status("BIOSCHECK 0: with a hacked BIOS the console will not boot.", C_WARN);
-		break;
+	case K_BIOSCHECK: g_ini.bioscheck ^= 1; break;
 	}
 }
 
@@ -1415,8 +1427,13 @@ void __cdecl main()
 
 		if (pressed(B_UP))   sel = wrap(sel, 0, K_COUNT - 1, -1);
 		if (pressed(B_DOWN)) sel = wrap(sel, 0, K_COUNT - 1, 1);
-		if (pressed(B_LEFT))  change(sel, -1);
-		if (pressed(B_RIGHT)) change(sel, 1);
+		if (guarded(sel)) {			// BIOSCHECK, HDD, SHADOWC
+			if (pressed(B_LEFT) || pressed(B_RIGHT))
+				beware(sel);
+		} else {
+			if (pressed(B_LEFT))  change(sel, -1);
+			if (pressed(B_RIGHT)) change(sel, 1);
+		}
 		if (sel == K_FAN && pressed(B_LT)) fan_step(-10);
 		if (sel == K_FAN && pressed(B_RT)) fan_step(10);
 
@@ -1427,7 +1444,14 @@ void __cdecl main()
 				keyboard("DASH_DUALBOOT (first dash, dual boot)", g_ini.dash_dual, NKPINI_PATH_MAX);
 		}
 		if (pressed(B_A)) {
-			if (sel == K_DASH) {
+			if (guarded(sel)) {
+				if (g_held & B_LT) {
+					change(sel, 1);
+					status("Changed. Beware: check it before saving.", C_WARN);
+				} else {
+					beware(sel);
+				}
+			} else if (sel == K_DASH) {
 				if (browser("DASH (first dash, normal boot): choose the .xbe", g_ini.dash))
 					status("Dash chosen.", C_OK);
 			} else if (sel == K_DASHDUAL) {
