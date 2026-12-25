@@ -1,5 +1,5 @@
 // nkpconfig.cpp - NKPConfig: editor of E:\NKP12\nkpatcher.ini on the Xbox
-// NKPConfig 2.15 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.16 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 //
 // Copyright (C) 2026 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
@@ -30,7 +30,7 @@
 #include "ccipatch.h"
 #include "font.h"
 
-#define APP_TITLE	"NKPConfig 2.15 - NKPatcher 1.2 settings"
+#define APP_TITLE	"NKPConfig 2.16 - NKPatcher 1.2 settings"
 #define INI_PATH	"E:\\NKP12\\nkpatcher.ini"
 #define BAK_PATH	"E:\\NKP12\\nkpatcher.bak"
 #define NKP_DIR		"E:\\NKP12"
@@ -1425,8 +1425,13 @@ void __cdecl main()
 	for (;;) {
 		input_poll();
 
-		if (pressed(B_UP))   sel = wrap(sel, 0, K_COUNT - 1, -1);
-		if (pressed(B_DOWN)) sel = wrap(sel, 0, K_COUNT - 1, 1);
+		{
+			int old = sel;
+			if (pressed(B_UP))   sel = wrap(sel, 0, K_COUNT - 1, -1);
+			if (pressed(B_DOWN)) sel = wrap(sel, 0, K_COUNT - 1, 1);
+			if (sel != old)
+				g_status[0] = 0;	// the message was for the other line
+		}
 		if (guarded(sel)) {			// BIOSCHECK, HDD, SHADOWC
 			if (pressed(B_LEFT) || pressed(B_RIGHT))
 				beware(sel);

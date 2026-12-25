@@ -1,7 +1,9 @@
-NKPConfig 2.15 - editor de nkpatcher.ini para la Xbox
+NKPConfig 2.16 - editor de nkpatcher.ini para la Xbox
 NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 =============================================================================
 
+ 2.16: el mensaje de abajo (avisos Beware, Saved...) se borra al pasar a
+ otra opcion con arriba/abajo.
  2.15: _resources.zip va sin compresion (store) y lo descomprime
  unzip_store.vbs (ADODB.Stream), sin depender del soporte zip de Windows,
  que WinRAR o 7-Zip suelen desactivar. Si el zip se rehace, tiene que ser
