@@ -1,7 +1,8 @@
-NKPConfig 2.17 - editor de nkpatcher.ini para la Xbox
+NKPConfig 2.18 - editor de nkpatcher.ini para la Xbox
 NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 =============================================================================
 
+ 2.18: al guardar ya no se hace la copia E:\NKP12\nkpatcher.bak.
  2.17: nkpatcher.ini se escribe con todos los ajustes al principio y la
  ayuda al final. NKPatcher hasta la U21 solo lee los primeros 2048 bytes y
  con la plantilla anterior (3,2 KB) se perdian DASH, DUALBOOT, LED_DUALBOOT,
@@ -131,9 +132,9 @@ USO
  Al salir: A lanza el dash de DASH, X hace un reinicio completo (para que
    NKPatcher aplique los cambios), B vuelve a los ajustes.
 
- Al guardar se hace una copia del fichero anterior en E:\NKP12\nkpatcher.bak.
- El fichero se escribe entero con los comentarios en ingles de siempre (las
- lineas que no sean de NKPatcher se pierden; quedan en el .bak).
+ Al guardar el fichero se escribe entero (los ajustes al principio y la ayuda
+ en ingles al final); las lineas que no sean de NKPatcher se pierden. Desde
+ la 2.18 no se hace copia .bak.
 
 NOTAS
 -----

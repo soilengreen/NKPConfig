@@ -1,5 +1,5 @@
 // nkpconfig.cpp - NKPConfig: editor of E:\NKP12\nkpatcher.ini on the Xbox
-// NKPConfig 2.17 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.18 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 //
 // Copyright (C) 2026 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
@@ -30,9 +30,8 @@
 #include "ccipatch.h"
 #include "font.h"
 
-#define APP_TITLE	"NKPConfig 2.17 - NKPatcher 1.2 settings"
+#define APP_TITLE	"NKPConfig 2.18 - NKPatcher 1.2 settings"
 #define INI_PATH	"E:\\NKP12\\nkpatcher.ini"
-#define BAK_PATH	"E:\\NKP12\\nkpatcher.bak"
 #define NKP_DIR		"E:\\NKP12"
 
 // ---------------------------------------------------------------------------
@@ -1005,8 +1004,6 @@ static DWORD dialog(const char *l1, const char *l2, const char *l3, DWORD button
 static BOOL save()
 {
 	CreateDirectory(NKP_DIR, NULL);			// first time
-	if (g_file_found)
-		nkpini_copy(INI_PATH, BAK_PATH);
 	if (!nkpini_save(&g_ini, INI_PATH)) {
 		status("ERROR: could not write " INI_PATH, C_WARN);
 		return FALSE;
@@ -1027,7 +1024,7 @@ static BOOL save()
 			return TRUE;
 		}
 	}
-	status("Saved (the old file is in nkpatcher.bak). Reboot to apply it.", C_OK);
+	status("Saved. Reboot to apply it.", C_OK);
 	return TRUE;
 }
 

@@ -1,5 +1,5 @@
 // nkpini.cpp - read / check / write nkpatcher.ini (NKPatcher 1.2)
-// NKPConfig 2.17 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.18 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 //
 // Copyright (C) 2026 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
@@ -317,26 +317,6 @@ int nkpini_save(const NkpIni *ini, const char *path)
 #undef L
 
 	return fclose(f) == 0;
-}
-
-int nkpini_copy(const char *from, const char *to)
-{
-	char buf[1024];
-	size_t n;
-	FILE *a, *b;
-
-	a = fopen(from, "rb");
-	if (!a)
-		return 0;
-	b = fopen(to, "wb");
-	if (!b) {
-		fclose(a);
-		return 0;
-	}
-	while ((n = fread(buf, 1, sizeof(buf), a)) > 0)
-		fwrite(buf, 1, n, b);
-	fclose(a);
-	return fclose(b) == 0;
 }
 
 // ---------------------------------------------------------------------------

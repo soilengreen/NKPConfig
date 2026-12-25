@@ -19,7 +19,6 @@ file browser and patch the CCI loaders of your games, all without a PC.
   as `parchear_loader_cci.bat` on the PC. Searches `E:\Games`, `F:\Games`,
   `G:\Games` or a folder you choose. The original is kept as
   `default.xbe.cerbios` and can be restored from the same menu.
-- Saves a backup of the previous file in `E:\NKP12\nkpatcher.bak`.
 - On exit: launch the dashboard, or full reboot so NKPatcher applies the
   changes.
 

@@ -1,5 +1,5 @@
 // nkpini.h - read / check / write nkpatcher.ini (NKPatcher 1.2)
-// NKPConfig 2.17 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.18 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 //
 // Copyright (C) 2026 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
@@ -49,9 +49,6 @@ int	nkpini_load(NkpIni *ini, const char *path);
 // writes the whole file (English comments, like the example of NKPatcher);
 // 1 = ok
 int	nkpini_save(const NkpIni *ini, const char *path);
-
-// 1 = file copied (for the .bak), 0 = no source or error
-int	nkpini_copy(const char *from, const char *to);
 
 // checks, same rules as NKPatcher; 1 = valid
 int	nkpini_led_valid(const char *s);	// name or 1-4 hex digits (0X / H)
