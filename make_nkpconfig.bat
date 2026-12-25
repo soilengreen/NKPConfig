@@ -1,7 +1,7 @@
 @echo off
 rem ==========================================================================
 rem  make_nkpconfig.bat - builds NKPConfig (default.xbe) with the Xbox SDK (XDK)
-rem  NKPConfig 2.16 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+rem  NKPConfig 2.17 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 rem
 rem  It can be run with a double click: if cl is not in the PATH, the XDK
 rem  environment is set from the XDK variable (the XDK installation folder).

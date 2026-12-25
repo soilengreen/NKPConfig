@@ -1,5 +1,5 @@
 // nkpini.cpp - read / check / write nkpatcher.ini (NKPatcher 1.2)
-// NKPConfig 2.16 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.17 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 //
 // Copyright (C) 2026 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
@@ -265,75 +265,55 @@ int nkpini_save(const NkpIni *ini, const char *path)
 		return 0;
 
 #define L(s) fputs(s "\r\n", f)
-	L("; ============================================================================");
-	L(";  nkpatcher.ini - NKPatcher 1.2  (copy it to E:\\NKP12\\nkpatcher.ini)");
-	L(";  soilengreen and Claude (Anthropic) 2026");
-	L(";  (written by NKPConfig)");
-	L(";");
-	L(";  One option per line: KEY = value. Upper or lower case, it does not matter.");
-	L(";  Anything after ; or # is a comment. If a key is missing or its value is");
-	L(";  not valid, the setting from config.inc (at compile time) is used.");
-	L(";  If this file does not exist, NKPatcher boots with config.inc only.");
-	L("; ============================================================================");
+	// 2.17: the settings first, the help at the end. NKPatcher up to U21
+	// reads only the first 2048 bytes of the file (U22 and later: 8192).
+	L("; nkpatcher.ini - NKPatcher 1.2 (E:\\NKP12\\nkpatcher.ini), written by NKPConfig");
+	L("; KEY = value. The help for every key is at the end of the file.");
 	L("");
-	L("; LED colour on normal boot:");
-	L("; GREEN, GREEN_BLINK, GREEN_BLIP, RED, RED_BLINK, RED_BLIP, ORANGE,");
-	L("; ORANGE_BLINK, ORANGE_BLIP, CYCLE, CYCLE_BLINK, RED_GREEN_FAST, OFF");
-	L("; or a hexadecimal value (000F, 0x00F0, 00A5h)");
-	fprintf(f, "LED = %s\r\n\r\n", ini->led);
-	L("; Fan: 0 = 20 % (factory setting), or 20 to 100 (%)");
-	L("; (1 to 19 are not valid)");
-	fprintf(f, "FAN = %d\r\n\r\n", ini->fan);
-	L("; Video: 0 = default");
-	L(";        1 = force 480p (component / HDTV cable)");
-	L(";        2 = VGA: RGB with sync on green + 480p (VGA monitor)");
-	L(";        Kung Fu Chaos is never forced (it stays in 480i, see gamepatch.asm)");
-	fprintf(f, "VIDEO = %d\r\n\r\n", ini->video);
-	L("; Flicker filter: 0      = default (what the console or game uses)");
-	L(";                 1 to 5 = force it with that value");
-	fprintf(f, "FLICKER = %d\r\n\r\n", ini->flicker);
-	L("; ShadowC: 1 = on, 0 = off");
-	fprintf(f, "SHADOWC = %d\r\n\r\n", ini->shadowc);
-	L("; Hard disk partitions (it must match how the disk was formatted; if the");
-	L("; disk has its own partition table, the disk's table is used):");
-	L(";   1 = F takes the rest of the disk");
-	L(";   2 = F up to 137 GB and G the rest");
-	fprintf(f, "HDD = %d\r\n\r\n", ini->hdd);
-	L("; BIOS check: 1 = check that the BIOS is an original Microsoft one. With a");
-	L(";                 hacked BIOS NKPatcher patches nothing and only starts the");
-	L(";                 dash.");
-	L(";             0 = do not check: NKPatcher always patches the kernel.");
-	L(";                 WARNING: with a hacked BIOS the console will not boot");
-	L(";                 (set it back to 1 by FTP or from a rescue dash).");
-	fprintf(f, "BIOSCHECK = %d\r\n\r\n", ini->bioscheck);
-	L("; First dash on normal boot.");
-	L("; Drives C: E: F: G: X: Y: Z: (or a full path \\Device\\...).");
-	L("; If it does not exist, NKPatcher tries the other dashes in config.inc.");
-	fprintf(f, "DASH = %s\r\n\r\n", ini->dash);
-	L("; ----------------------------------------------------------------------------");
-	L(";  Dual boot: start another dash if the console is switched on with the");
-	L(";  tray open");
-	L("; ----------------------------------------------------------------------------");
-	L("");
-	L("; 1 = on, 0 = off");
-	fprintf(f, "DUALBOOT = %d\r\n\r\n", ini->dualboot);
-	L("; LED colour in dual boot mode (same values as LED)");
-	fprintf(f, "LED_DUALBOOT = %s\r\n\r\n", ini->led_dual);
-	L("; First dash in dual boot mode");
-	fprintf(f, "DASH_DUALBOOT = %s\r\n\r\n", ini->dash_dual);
-	L("; ----------------------------------------------------------------------------");
-	L(";  IGR (in-game reset), as in Cerbios");
-	L(";  One digit per button: A=0 B=1 X=2 Y=3 BLACK=4 WHITE=5 LEFT_TRIGGER=6");
-	L(";  RIGHT_TRIGGER=7 UP=8 DOWN=9 LEFT=A RIGHT=B START=C BACK=D");
-	L(";  LEFT_THUMB=E RIGHT_THUMB=F. OFF = do not use that combination.");
-	L("; ----------------------------------------------------------------------------");
-	L("");
-	L("; Back to the dashboard (triggers + Start + Back)");
-	fprintf(f, "IGR_DASH = %s\r\n\r\n", ini->igr_dash);
-	L("; Restart the game (black + triggers + Start)");
-	fprintf(f, "IGR_GAME = %s\r\n\r\n", ini->igr_game);
-	L("; Full reboot of the console (black + triggers + Back)");
+	fprintf(f, "LED = %s\r\n", ini->led);
+	fprintf(f, "FAN = %d\r\n", ini->fan);
+	fprintf(f, "VIDEO = %d\r\n", ini->video);
+	fprintf(f, "FLICKER = %d\r\n", ini->flicker);
+	fprintf(f, "SHADOWC = %d\r\n", ini->shadowc);
+	fprintf(f, "HDD = %d\r\n", ini->hdd);
+	fprintf(f, "BIOSCHECK = %d\r\n", ini->bioscheck);
+	fprintf(f, "DASH = %s\r\n", ini->dash);
+	fprintf(f, "DUALBOOT = %d\r\n", ini->dualboot);
+	fprintf(f, "LED_DUALBOOT = %s\r\n", ini->led_dual);
+	fprintf(f, "DASH_DUALBOOT = %s\r\n", ini->dash_dual);
+	fprintf(f, "IGR_DASH = %s\r\n", ini->igr_dash);
+	fprintf(f, "IGR_GAME = %s\r\n", ini->igr_game);
 	fprintf(f, "IGR_FULL = %s\r\n", ini->igr_full);
+	L("");
+	L("; ============================================================================");
+	L(";  HELP");
+	L(";  One option per line, upper or lower case. Anything after ; or # is a");
+	L(";  comment. A missing key or a value that is not valid keeps the setting of");
+	L(";  config.inc. Without this file NKPatcher boots with config.inc only.");
+	L("; ============================================================================");
+	L(";");
+	L("; LED, LED_DUALBOOT: LED colour (normal boot / dual boot):");
+	L(";   GREEN, GREEN_BLINK, GREEN_BLIP, RED, RED_BLINK, RED_BLIP, ORANGE,");
+	L(";   ORANGE_BLINK, ORANGE_BLIP, CYCLE, CYCLE_BLINK, RED_GREEN_FAST, OFF");
+	L(";   or a hexadecimal value (000F, 0x00F0, 00A5h)");
+	L("; FAN: 0 = default (20 %, factory setting), or 20 to 100 (%)");
+	L("; VIDEO: 0 = default, 1 = force 480p (component), 2 = VGA (RGB + sync on");
+	L(";   green + 480p). Kung Fu Chaos is never forced (it stays in 480i).");
+	L("; FLICKER: 0 = default, 1 to 5 = force the flicker filter with that value");
+	L("; SHADOWC: 1 = on, 0 = off");
+	L("; HDD: 1 = F takes the rest of the disk, 2 = F up to 137 GB and G the rest");
+	L(";   (only for disks without their own partition table)");
+	L("; BIOSCHECK: 1 = check that the BIOS is an original Microsoft one (with a");
+	L(";   hacked BIOS nothing is patched, only the dash starts); 0 = do not check,");
+	L(";   always patch. WARNING: with a hacked BIOS the console will not boot.");
+	L("; DASH, DASH_DUALBOOT: first dash (normal boot / tray open at power on).");
+	L(";   Drives C: E: F: G: X: Y: Z: or \\Device\\... If it is not there,");
+	L(";   NKPatcher tries the other dashes of config.inc.");
+	L("; DUALBOOT: 1 = start DASH_DUALBOOT when the tray is open at power on, 0 = off");
+	L("; IGR_DASH (back to the dash), IGR_GAME (restart the game), IGR_FULL (full");
+	L(";   reboot): one digit per button, OFF = not used. A=0 B=1 X=2 Y=3 BLACK=4");
+	L(";   WHITE=5 LEFT_TRIGGER=6 RIGHT_TRIGGER=7 UP=8 DOWN=9 LEFT=A RIGHT=B");
+	L(";   START=C BACK=D LEFT_THUMB=E RIGHT_THUMB=F");
 #undef L
 
 	return fclose(f) == 0;

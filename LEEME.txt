@@ -1,7 +1,12 @@
-NKPConfig 2.16 - editor de nkpatcher.ini para la Xbox
+NKPConfig 2.17 - editor de nkpatcher.ini para la Xbox
 NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 =============================================================================
 
+ 2.17: nkpatcher.ini se escribe con todos los ajustes al principio y la
+ ayuda al final. NKPatcher hasta la U21 solo lee los primeros 2048 bytes y
+ con la plantilla anterior (3,2 KB) se perdian DASH, DUALBOOT, LED_DUALBOOT,
+ DASH_DUALBOOT e IGR_*. NKPatcher U22 lee hasta 8 KB. Si el fichero pasa
+ de 8 KB, NKPConfig avisa al guardar.
  2.16: el mensaje de abajo (avisos Beware, Saved...) se borra al pasar a
  otra opcion con arriba/abajo.
  2.15: _resources.zip va sin compresion (store) y lo descomprime

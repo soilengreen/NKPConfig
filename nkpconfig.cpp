@@ -1,5 +1,5 @@
 // nkpconfig.cpp - NKPConfig: editor of E:\NKP12\nkpatcher.ini on the Xbox
-// NKPConfig 2.16 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.17 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 //
 // Copyright (C) 2026 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
@@ -30,7 +30,7 @@
 #include "ccipatch.h"
 #include "font.h"
 
-#define APP_TITLE	"NKPConfig 2.16 - NKPatcher 1.2 settings"
+#define APP_TITLE	"NKPConfig 2.17 - NKPatcher 1.2 settings"
 #define INI_PATH	"E:\\NKP12\\nkpatcher.ini"
 #define BAK_PATH	"E:\\NKP12\\nkpatcher.bak"
 #define NKP_DIR		"E:\\NKP12"
@@ -1013,6 +1013,20 @@ static BOOL save()
 	}
 	g_saved = g_ini;
 	g_file_found = TRUE;
+	{
+		// NKPatcher 1.2 U22 reads at most 8191 bytes of the file
+		FILE *f = fopen(INI_PATH, "rb");
+		long size = 0;
+		if (f) {
+			fseek(f, 0, SEEK_END);
+			size = ftell(f);
+			fclose(f);
+		}
+		if (size > 8191) {
+			status("Saved, but the file is over 8 KB: NKPatcher may not read it all.", C_WARN);
+			return TRUE;
+		}
+	}
 	status("Saved (the old file is in nkpatcher.bak). Reboot to apply it.", C_OK);
 	return TRUE;
 }
