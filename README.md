@@ -19,6 +19,10 @@ file browser and patch the CCI loaders of your games, all without a PC.
   as `parchear_loader_cci.bat` on the PC. Searches `E:\Games`, `F:\Games`,
   `G:\Games` or a folder you choose. The original is kept as
   `default.xbe.cerbios` and can be restored from the same menu.
+  If an `attach.bin` (the modern Repackinator loader, unpatched, renamed; not
+  included) is next to NKPConfig, every OLD loader is replaced by the modern
+  one with the certificate (title ID, title, regions, keys) and the icon of
+  the old one, and then patched. Restore gives the old one back.
 - On exit: launch the dashboard, or full reboot so NKPatcher applies the
   changes.
 

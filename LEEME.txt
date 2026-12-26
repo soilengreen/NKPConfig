@@ -1,7 +1,9 @@
-NKPConfig 2.18 - editor de nkpatcher.ini para la Xbox
+NKPConfig 2.19 - editor de nkpatcher.ini para la Xbox
 NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 =============================================================================
 
+ 2.19: CCI LOADERS cambia los loaders antiguos por el moderno si hay un
+ attach.bin junto a NKPConfig (ver CCI LOADERS mas abajo).
  2.18: al guardar ya no se hace la copia E:\NKP12\nkpatcher.bak.
  2.17: nkpatcher.ini se escribe con todos los ajustes al principio y la
  ayuda al final. NKPatcher hasta la U21 solo lee los primeros 2048 bytes y
@@ -122,6 +124,16 @@ USO
      parcheado. Lo que no es el loader Hermes o no se reconoce no se toca.
    Restaurar: default.xbe.cerbios vuelve a ser default.xbe.
    Al final, resumen con las carpetas que han dado problemas.
+   Loader moderno (2.19): si junto a NKPConfig hay un attach.bin (el loader
+     moderno de Repackinator SIN parchear, renombrado; no va en el pack),
+     cada loader ANTIGUO se cambia por el moderno: se copian del antiguo el
+     certificado (Title ID, titulo, regiones, version, claves de guardado)
+     y el icono ($$XTIMAGE), se recalculan las firmas SHA1 de las
+     secciones y se parchea. El antiguo queda en default.xbe.cerbios, asi
+     que Restaurar lo devuelve. Sin attach.bin los antiguos solo se
+     parchean, como antes; si attach.bin no es un loader moderno
+     reconocido, se avisa y no se usa. Las carpetas ya parcheadas no se
+     cambian: para pasarlas al moderno, Restaurar y luego Parchear.
 
  Teclado en pantalla: A escribe, B borra, X vacia, Y anade "E:\",
    Start acepta (solo si la ruta es valida), Back cancela.

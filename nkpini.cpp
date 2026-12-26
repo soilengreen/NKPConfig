@@ -1,5 +1,5 @@
 // nkpini.cpp - read / check / write nkpatcher.ini (NKPatcher 1.2)
-// NKPConfig 2.18 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.19 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 //
 // Copyright (C) 2026 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it

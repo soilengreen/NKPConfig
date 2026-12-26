@@ -1,5 +1,5 @@
 // nkpconfig.cpp - NKPConfig: editor of E:\NKP12\nkpatcher.ini on the Xbox
-// NKPConfig 2.18 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.19 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 //
 // Copyright (C) 2026 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
@@ -30,7 +30,7 @@
 #include "ccipatch.h"
 #include "font.h"
 
-#define APP_TITLE	"NKPConfig 2.18 - NKPatcher 1.2 settings"
+#define APP_TITLE	"NKPConfig 2.19 - NKPatcher 1.2 settings"
 #define INI_PATH	"E:\\NKP12\\nkpatcher.ini"
 #define NKP_DIR		"E:\\NKP12"
 
@@ -1045,8 +1045,13 @@ static BOOL save()
 #define CC_PROB		64			// problems kept for the report
 #define CC_XBE_MAX	(8 * 1024 * 1024)	// new loaders are about 3.5 MB
 
+#define CC_MODEL	"D:\\attach.bin"	// 2.19: modern loader (model), next to NKPConfig
+
 typedef struct CcCount {
 	int	todo, already, unknown, errors, done;
+	int	upgrade;		// 2.19: old loaders to make modern
+	int	upgraded;		// 2.19: made modern
+	int	old_left;		// 2.19: old loaders only patched (no model)
 } CcCount;
 
 static char		g_cc_dir[CC_MAX][300];	// folders to change
@@ -1054,6 +1059,11 @@ static int		g_cc_n;
 static char		g_cc_prob[CC_PROB][80];	// "folder - reason"
 static int		g_cc_np;
 static unsigned char	*g_cc_buf;
+static char		g_cc_up[CC_MAX];	// 2.19: 1 = make it modern
+static unsigned char	*g_cc_model;		// 2.19: attach.bin
+static unsigned long	g_cc_mlen;		//       its size (0 = none)
+static int		g_cc_mstate;		//       0 none, 1 ok, 2 not valid
+static unsigned char	*g_cc_out;		//       the new loader
 
 static void cc_problem(const char *dir, const char *why)
 {
@@ -1124,13 +1134,13 @@ static unsigned long cc_read(const char *dir)
 	return len;
 }
 
-static BOOL cc_write(const char *path, unsigned long len)
+static BOOL cc_write(const char *path, const unsigned char *buf, unsigned long len)
 {
 	FILE *f = fopen(path, "wb");
 	BOOL ok;
 	if (!f)
 		return FALSE;
-	ok = fwrite(g_cc_buf, 1, len, f) == len;
+	ok = fwrite(buf, 1, len, f) == len;
 	if (fclose(f) != 0)
 		ok = FALSE;
 	return ok;
@@ -1195,6 +1205,20 @@ static void cc_scan_root(const char *root, BOOL restore, CcCount *c)
 				cc_problem(dir, "could not read default.xbe");
 				continue;
 			}
+			if (ccipatch_is_old(g_cc_buf, len)) {
+				if (g_cc_mstate == 1) {		// make it modern
+					if (g_cc_n >= CC_MAX) {
+						cc_problem(dir, "too many folders: run it again");
+						continue;
+					}
+					g_cc_up[g_cc_n] = 1;
+					strcpy(g_cc_dir[g_cc_n++], dir);
+					c->todo++;
+					c->upgrade++;
+					continue;
+				}
+				c->old_left++;
+			}
 			r = ccipatch_bytes(g_cc_buf, len, NULL);
 			if (r == CP_ALREADY) {
 				c->already++;
@@ -1210,18 +1234,60 @@ static void cc_scan_root(const char *root, BOOL restore, CcCount *c)
 			cc_problem(dir, "too many folders: run it again");
 			continue;
 		}
+		g_cc_up[g_cc_n] = 0;
 		strcpy(g_cc_dir[g_cc_n++], dir);
 		c->todo++;
 	} while (FindNextFile(h, &fd));
 	FindClose(h);
 }
 
-static BOOL cc_patch_one(const char *dir)
+// 2.19: reads D:\\attach.bin (the modern loader, unpatched) once
+static void cc_load_model()
+{
+	FILE *f;
+	long len;
+
+	if (g_cc_mstate == 1)
+		return;
+	g_cc_mstate = 0;
+	f = fopen(CC_MODEL, "rb");
+	if (!f)
+		return;				// no attach.bin: only patch
+	fseek(f, 0, SEEK_END);
+	len = ftell(f);
+	fseek(f, 0, SEEK_SET);
+	g_cc_mstate = 2;
+	if (len > 0 && len <= CC_XBE_MAX) {
+		if (!g_cc_model)
+			g_cc_model = (unsigned char *)malloc(CC_XBE_MAX);
+		if (!g_cc_out)
+			g_cc_out = (unsigned char *)malloc(CC_XBE_MAX);
+		if (g_cc_model && g_cc_out &&
+		    fread(g_cc_model, 1, (size_t)len, f) == (size_t)len &&
+		    ccipatch_is_model(g_cc_model, (unsigned long)len)) {
+			g_cc_mlen = (unsigned long)len;
+			g_cc_mstate = 1;
+		}
+	}
+	fclose(f);
+}
+
+// up = 1: old loader, the new one is made from attach.bin (2.19)
+static BOOL cc_patch_one(const char *dir, int up)
 {
 	char xbe[300], bc[300];
-	unsigned long len = cc_read(dir);
+	unsigned long len = cc_read(dir), olen = 0;
+	const unsigned char *data = g_cc_buf;
 
-	if (!len || ccipatch_bytes(g_cc_buf, len, NULL) != CP_PATCHED) {
+	if (up) {
+		if (!len || ccipatch_upgrade(g_cc_buf, len, g_cc_model, g_cc_mlen,
+					     g_cc_out, &olen) != CP_PATCHED) {
+			cc_problem(dir, "could not make the modern loader");
+			return FALSE;
+		}
+		data = g_cc_out;
+		len = olen;
+	} else if (!len || ccipatch_bytes(g_cc_buf, len, NULL) != CP_PATCHED) {
 		cc_problem(dir, "could not read default.xbe");
 		return FALSE;
 	}
@@ -1232,7 +1298,7 @@ static BOOL cc_patch_one(const char *dir)
 		cc_problem(dir, "could not rename default.xbe");
 		return FALSE;
 	}
-	if (!cc_write(xbe, len)) {			// undo
+	if (!cc_write(xbe, data, len)) {		// undo
 		DeleteFile(xbe);
 		if (MoveFile(bc, xbe))
 			cc_problem(dir, "could not write (original left as it was)");
@@ -1291,6 +1357,15 @@ static void cc_report(const char *title, BOOL restore, const CcCount *c)
 			text(COL(2), ROW(6), s, C_TEXT);
 			sprintf(s, "Not recognised (not touched): %d", c->unknown);
 			text(COL(2), ROW(7), s, c->unknown ? C_WARN : C_TEXT);
+			if (g_cc_mstate == 1)
+				sprintf(s, "Old loaders made modern (attach.bin): %d", c->upgraded);
+			else if (g_cc_mstate == 2)
+				strcpy(s, "attach.bin is not a modern loader: not used");
+			else if (c->old_left)
+				sprintf(s, "Old loaders kept (no attach.bin): %d", c->old_left);
+			else
+				s[0] = 0;
+			text(COL(2), ROW(9), s, g_cc_mstate == 2 ? C_WARN : C_TEXT);
 		}
 		sprintf(s, "Errors: %d", c->errors);
 		text(COL(2), ROW(8), s, c->errors ? C_WARN : C_TEXT);
@@ -1366,6 +1441,8 @@ static void cci_loaders()
 	}
 	memset(&c, 0, sizeof(c));
 	g_cc_n = g_cc_np = 0;
+	if (!restore)
+		cc_load_model();
 	for (i = 0; i < nroots; i++)
 		cc_scan_root(roots[i], restore, &c);
 
@@ -1373,6 +1450,8 @@ static void cci_loaders()
 		char l2[96];
 		if (restore)
 			sprintf(l2, "%d to restore", c.todo);
+		else if (c.upgrade)
+			sprintf(l2, "%d to patch (%d made modern), %d already", c.todo, c.upgrade, c.already);
 		else
 			sprintf(l2, "%d to patch, %d already, %d not recognised", c.todo, c.already, c.unknown);
 		b = dialog(where, l2, restore ? "A: restore     B: cancel" :
@@ -1383,10 +1462,13 @@ static void cci_loaders()
 		}
 		for (i = 0; i < g_cc_n; i++) {
 			cc_progress(restore ? "Restoring..." : "Patching...", g_cc_dir[i], i, g_cc_n);
-			if (restore ? cc_restore_one(g_cc_dir[i]) : cc_patch_one(g_cc_dir[i]))
+			if (restore ? cc_restore_one(g_cc_dir[i]) : cc_patch_one(g_cc_dir[i], g_cc_up[i])) {
 				c.done++;
-			else
+				if (!restore && g_cc_up[i])
+					c.upgraded++;
+			} else {
 				c.errors++;
+			}
 		}
 	}
 	cc_report(restore ? "Restore the CCI loaders" : "Patch the CCI loaders", restore, &c);

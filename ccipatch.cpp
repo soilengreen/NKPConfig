@@ -1,5 +1,5 @@
 // ccipatch.cpp - patch of the CCI loader (Repackinator "Hermes attach")
-// NKPConfig 2.18 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.19 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
 //
 // Copyright (C) 2026 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
@@ -151,6 +151,43 @@ static void sha1_final(Sha1 *s, unsigned char *out)
 		out[i] = (unsigned char)(s->h[i / 4] >> (24 - 8 * (i % 4)));
 }
 
+// SHA1 of a section into its header: (raw size, 4 bytes) + raw data
+static int section_digest(unsigned char *b, unsigned long len, unsigned long i)
+{
+	unsigned long base = u32(b + 0x104), so = u32(b + 0x120) - base;
+	unsigned char *h = b + so + i * 0x38, sz[4];
+	unsigned long ra = u32(h + 0x0C), rs = u32(h + 0x10);
+	Sha1 s;
+	if (ra + rs > len)
+		return 0;
+	sz[0] = (unsigned char)rs; sz[1] = (unsigned char)(rs >> 8);
+	sz[2] = (unsigned char)(rs >> 16); sz[3] = (unsigned char)(rs >> 24);
+	sha1_init(&s);
+	sha1_update(&s, sz, 4);
+	sha1_update(&s, b + ra, rs);
+	sha1_final(&s, h + 0x24);
+	return 1;
+}
+
+// index of the section called name, or -1
+static long find_section(const unsigned char *b, unsigned long len, const char *name)
+{
+	unsigned long base, nsec, so, i, nl = (unsigned long)strlen(name);
+	if (len < 0x180)
+		return -1;
+	base = u32(b + 0x104);
+	nsec = u32(b + 0x11C);
+	so = u32(b + 0x120) - base;
+	if (so >= len || nsec > 64 || so + nsec * 0x38 > len)
+		return -1;
+	for (i = 0; i < nsec; i++) {
+		unsigned long na = u32(b + so + i * 0x38 + 0x14) - base;
+		if (na + nl + 1 <= len && !memcmp(b + na, name, nl + 1))
+			return (long)i;
+	}
+	return -1;
+}
+
 // ---------------------------------------------------------------------------
 
 int ccipatch_bytes(unsigned char *b, unsigned long len, const char **version)
@@ -192,18 +229,82 @@ int ccipatch_bytes(unsigned char *b, unsigned long len, const char **version)
 		return CP_UNKNOWN;
 	{
 		unsigned char *h = b + so + i * 0x38;
-		unsigned long ra = u32(h + 0x0C), rs = u32(h + 0x10);
-		unsigned char sz[4];
-		Sha1 s;
-		if (ra + rs > len)
+		if (u32(h + 0x0C) + u32(h + 0x10) > len)
 			return CP_UNKNOWN;
 		memset(b + at, 0x90, 6);
-		sz[0] = (unsigned char)rs; sz[1] = (unsigned char)(rs >> 8);
-		sz[2] = (unsigned char)(rs >> 16); sz[3] = (unsigned char)(rs >> 24);
-		sha1_init(&s);
-		sha1_update(&s, sz, 4);
-		sha1_update(&s, b + ra, rs);
-		sha1_final(&s, h + 0x24);
+		section_digest(b, len, i);
 	}
+	return CP_PATCHED;
+}
+
+int ccipatch_is_old(const unsigned char *b, unsigned long len)
+{
+	unsigned long at;
+	if (!is_hermes(b, len))
+		return 0;
+	return find(b, len, 0, 0x0F, 0x84, &at) == 1 || find(b, len, 0, 0x90, 0x90, &at) == 1;
+}
+
+int ccipatch_is_model(const unsigned char *b, unsigned long len)
+{
+	unsigned long at;
+	int k;
+	if (!is_hermes(b, len) || ccipatch_is_old(b, len))
+		return 0;
+	if (find_section(b, len, "$$XTIMAGE") < 0)
+		return 0;
+	for (k = 1; k < 3; k++)
+		if (find(b, len, k, 0x0F, 0x84, &at) == 1)
+			return 1;
+	return 0;
+}
+
+#define CERT_OLD_SIZE	0x1D0	// fields of the first certificate version
+
+int ccipatch_upgrade(const unsigned char *old, unsigned long oldlen,
+		     const unsigned char *model, unsigned long mlen,
+		     unsigned char *out, unsigned long *outlen)
+{
+	unsigned long obase, mbase, oc, mc, ocs, mcs, n;
+	long oi, mi;
+	const unsigned char *oh;
+	unsigned char *mh;
+
+	if (!ccipatch_is_old(old, oldlen) || !ccipatch_is_model(model, mlen))
+		return CP_UNKNOWN;
+	memcpy(out, model, mlen);
+
+	// certificate: everything after its size field, as far as both have it
+	obase = u32(old + 0x104);
+	mbase = u32(out + 0x104);
+	oc = u32(old + 0x118) - obase;
+	mc = u32(out + 0x118) - mbase;
+	if (oc + 4 > oldlen || mc + 4 > mlen)
+		return CP_UNKNOWN;
+	ocs = u32(old + oc);
+	mcs = u32(out + mc);
+	n = ocs < mcs ? ocs : mcs;
+	if (n < CERT_OLD_SIZE || oc + n > oldlen || mc + n > mlen)
+		return CP_UNKNOWN;
+	memcpy(out + mc + 4, old + oc + 4, n - 4);
+
+	// icon: the $$XTIMAGE sections must have the same size
+	oi = find_section(old, oldlen, "$$XTIMAGE");
+	mi = find_section(out, mlen, "$$XTIMAGE");
+	if (oi < 0 || mi < 0)
+		return CP_UNKNOWN;
+	oh = old + (u32(old + 0x120) - obase) + oi * 0x38;
+	mh = out + (u32(out + 0x120) - mbase) + mi * 0x38;
+	if (u32(oh + 0x10) != u32(mh + 0x10) ||
+	    u32(oh + 0x0C) + u32(oh + 0x10) > oldlen ||
+	    u32(mh + 0x0C) + u32(mh + 0x10) > mlen)
+		return CP_UNKNOWN;
+	memcpy(out + u32(mh + 0x0C), old + u32(oh + 0x0C), u32(oh + 0x10));
+	section_digest(out, mlen, (unsigned long)mi);
+
+	// and the NKPatcher patch
+	if (ccipatch_bytes(out, mlen, NULL) != CP_PATCHED)
+		return CP_UNKNOWN;
+	*outlen = mlen;
 	return CP_PATCHED;
 }
