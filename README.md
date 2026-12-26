@@ -1,37 +1,42 @@
-NKPatcher 1.2 (U23): what's new compared to NKPatcher 1.1 U04
+NKPConfig 2.19: on-console editor for NKPatcher 1.2
 
-New features
+NKPConfig is an Xbox application, built with the Microsoft XDK, that edits E:\NKP12\nkpatcher.ini with the controller. No PC or FTP is needed.
 
-CCI support. The virtual DVD drive mounts CCI images (compressed ISOs from Repackinator / Cerbios) as well as ISOs, including split games (name.1.cci, name.2.cci). Sectors are decompressed with LZ4 as they are read. Since U23, a dedicated high-priority thread does the CCI reads, as a real DVD drive does. This fixes games that read from a raised IRQL, such as music streaming in Frogger: Ancient Shadow.
-E:\NKP12\nkpatcher.ini. One plain-text settings file, read at boot, replaces all the old .bin files. Keys:
+Settings
+
+Every nkpatcher.ini key, checked with the same rules as NKPatcher, so it never writes an invalid value:
 LED, FAN, VIDEO, FLICKER, SHADOWC, HDD, BIOSCHECK;
 DASH, DUALBOOT, LED_DUALBOOT, DASH_DUALBOOT;
 IGR_DASH, IGR_GAME, IGR_FULL.
+Fan: default (the factory 20 %), then 21 to 100 %, in steps of 1 or 10.
+Protected options: BIOSCHECK, HDD and SHADOWC only change with LT + A. Pressing A alone shows a "Beware" warning, because a wrong value can stop the console from booting.
+The file is written with all the settings at the top and a help section at the end, so even older NKPatcher builds read every key.
 
-Missing or invalid keys fall back to config.inc. The file is written by NKPConfig, an on-console editor.
+Dashboards
 
-Original BIOS check. At boot, NKPatcher reads the flash, computes its CRC32 and compares it with the 9 Microsoft BIOSes (3944 to 5838). With a non-original BIOS (Cerbios, X2...), it patches nothing and only starts the dashboard, respecting dual boot. It can be turned off with BIOSCHECK = 0.
-Configurable IGR, as in Cerbios. Three button combinations: back to the dashboard, restart the current game, and full reboot.
-Disk partitions chosen at runtime: F takes the rest of the disk, or F up to 137 GB and G the rest. A partition table already on the disk is always respected.
-Minimum clock date (CLOCK_MIN), which works with any BIOS.
-Third rescue dashboard, and alternative dashboards for tray-open boot.
-Per-game patches in memory, matched by Title ID. Kung Fu Chaos is never forced to 480p, so it no longer shows a corrupted picture.
-ernie.asm with a list of fallback paths: it launches the first XBE that exists.
+File browser for DASH and DASH_DUALBOOT: drives C, E, F and G, folders, and only .xbe files.
+On-screen keyboard to type a path by hand.
 
-Fixes
+IGR
 
-Corrupted picture in some games. Leftover code turned the flicker filter on for every game.
-Macrovision patch. It now only disables option 1, as M8+ and Cerbios do. Before, it also blocked the video encoder commit, which corrupted the picture.
-IGR hook now preserves the ECX and EDX registers.
-Reboot loop with forced 480p, caused by the order in which the patches were installed.
-nkpatcher.ini read up to 8 KB (it was 2 KB, so later keys were ignored).
-Mounting an image no longer fails at random (a return value was checked that the function doesn't return).
-Builds the same with old and new NASM versions, and dashboard paths can now be up to 127 characters.
+Capture a combination by holding the buttons for 2 seconds. The combination is shown with button names, for example "LT+RT+START+BACK".
 
-Removed (smaller and simpler)
+CCI LOADERS
 
-Runtime config file, virtual EEPROM, Xbox Live block, patch-back MS key.
-Tri-boot and King boot (dual boot stays).
-clock.xbe check, and the old .bin settings files.
+Patches the Repackinator loader (Hermes attach) of every CCI game so it works under NKPatcher. It is the same patch as the PC tool parchear_loader_cci.bat. It recognises the old loader and both modern ones.
+Where it looks: E:\Games, F:\Games, G:\Games, or any folder chosen with the browser.
+The original is kept as default.xbe.cerbios, and Restore puts it back.
+If an attach.bin (the modern loader, unpatched, not included) is next to NKPConfig, old loaders are upgraded to the modern one. The game's title ID, title, regions, save keys and icon are copied over, then the loader is patched.
+A summary at the end, with counts and the folders that had problems.
 
-Credits: soilengreen and Claude (Anthropic), 2026, on top of rmenhal's NKPatcher and Xman954's 1.1. A full credits section is in
+On exit
+
+Launch the dashboard, or do a full reboot so NKPatcher applies the changes.
+
+Build and install
+
+make_nkpconfig.bat builds the NKPConfig\ folder, ready to copy to the Xbox. It holds:
+default.xbe (with its own icon and Title ID 4E4B0012);
+the XBMC4Gamers artwork (cover, fanart, case, disc, screenshots and synopsis), unpacked from _resources.zip without needing Windows zip support.
+License: GNU GPL v2. The font is from DejaVu and keeps its own license.
+Credits: soilengreen and Claude (Anthropic), 2026.
