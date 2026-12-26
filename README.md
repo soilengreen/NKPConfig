@@ -1,91 +1,37 @@
-# NKPConfig
+NKPatcher 1.2 (U23): what's new compared to NKPatcher 1.1 U04
 
-On-console editor of `E:\NKP12\nkpatcher.ini` for **NKPatcher 1.2** (original Xbox).
-Change every NKPatcher setting with the controller, pick dashboards with a
-file browser and patch the CCI loaders of your games, all without a PC.
+New features
 
-## Features
+CCI support. The virtual DVD drive mounts CCI images (compressed ISOs from Repackinator / Cerbios) as well as ISOs, including split games (name.1.cci, name.2.cci). Sectors are decompressed with LZ4 as they are read. Since U23, a dedicated high-priority thread does the CCI reads, as a real DVD drive does. This fixes games that read from a raised IRQL, such as music streaming in Frogger: Ancient Shadow.
+E:\NKP12\nkpatcher.ini. One plain-text settings file, read at boot, replaces all the old .bin files. Keys:
+LED, FAN, VIDEO, FLICKER, SHADOWC, HDD, BIOSCHECK;
+DASH, DUALBOOT, LED_DUALBOOT, DASH_DUALBOOT;
+IGR_DASH, IGR_GAME, IGR_FULL.
 
-- **All the settings of `nkpatcher.ini`** (NKPatcher 1.2 U17 or later;
-  BIOSCHECK needs U20), with the same rules as NKPatcher, so it never writes
-  a value that is not valid:
-  LED, FAN, VIDEO, FLICKER, SHADOWC, HDD, BIOSCHECK, DASH, DUALBOOT, LED_DUALBOOT,
-  DASH_DUALBOOT, IGR_DASH, IGR_GAME, IGR_FULL.
-- **File browser** for `DASH` / `DASH_DUALBOOT`: drives C, E, F, G, folders and
-  only `.xbe` files. On-screen keyboard as well.
-- **IGR capture**: hold the button combination for 2 seconds.
-- **CCI LOADERS**: patches the Repackinator loader (Hermes attach, old and new
-  `.cso` versions) so it accepts `.cci` images under NKPatcher, the same patch
-  as `parchear_loader_cci.bat` on the PC. Searches `E:\Games`, `F:\Games`,
-  `G:\Games` or a folder you choose. The original is kept as
-  `default.xbe.cerbios` and can be restored from the same menu.
-  If an `attach.bin` (the modern Repackinator loader, unpatched, renamed; not
-  included) is next to NKPConfig, every OLD loader is replaced by the modern
-  one with the certificate (title ID, title, regions, keys) and the icon of
-  the old one, and then patched. Restore gives the old one back.
-- On exit: launch the dashboard, or full reboot so NKPatcher applies the
-  changes.
+Missing or invalid keys fall back to config.inc. The file is written by NKPConfig, an on-console editor.
 
-## Controls
+Original BIOS check. At boot, NKPatcher reads the flash, computes its CRC32 and compares it with the 9 Microsoft BIOSes (3944 to 5838). With a non-original BIOS (Cerbios, X2...), it patches nothing and only starts the dashboard, respecting dual boot. It can be turned off with BIOSCHECK = 0.
+Configurable IGR, as in Cerbios. Three button combinations: back to the dashboard, restart the current game, and full reboot.
+Disk partitions chosen at runtime: F takes the rest of the disk, or F up to 137 GB and G the rest. A partition table already on the disk is always respected.
+Minimum clock date (CLOCK_MIN), which works with any BIOS.
+Third rescue dashboard, and alternative dashboards for tray-open boot.
+Per-game patches in memory, matched by Title ID. Kung Fu Chaos is never forced to 480p, so it no longer shows a corrupted picture.
+ernie.asm with a list of fallback paths: it launches the first XBE that exists.
 
-| Button | Settings list |
-|---|---|
-| Up / Down | choose a setting |
-| Left / Right | change the value (not BIOSCHECK, HDD, SHADOWC) |
-| LT + A | BIOSCHECK, HDD, SHADOWC: change (beware) |
-| LT / RT | FAN in steps of 10 % |
-| A | DASH: file browser · IGR: capture · CCI LOADERS: patch / restore |
-| Y | DASH: on-screen keyboard |
-| X | IGR: OFF / previous value |
-| Start | save |
-| Back | exit |
+Fixes
 
-## Install
+Corrupted picture in some games. Leftover code turned the flicker filter on for every game.
+Macrovision patch. It now only disables option 1, as M8+ and Cerbios do. Before, it also blocked the video encoder commit, which corrupted the picture.
+IGR hook now preserves the ECX and EDX registers.
+Reboot loop with forced 480p, caused by the order in which the patches were installed.
+nkpatcher.ini read up to 8 KB (it was 2 KB, so later keys were ignored).
+Mounting an image no longer fails at random (a return value was checked that the function doesn't return).
+Builds the same with old and new NASM versions, and dashboard paths can now be up to 127 characters.
 
-`make_nkpconfig.bat` leaves everything in the `NKPConfig` folder: copy it to
-the Xbox, for example to `E:\Apps\`, and launch `default.xbe`.
+Removed (smaller and simpler)
 
-It holds `default.jpg` (icon for the dashboards) and, for **XBMC4Gamers**,
-`default.tbn`, `fanart.jpg`, `icon.png` and the `_resources` folder (artwork,
-screenshots and the `default.xml` synopsis), all unpacked from
-`_resources.zip`. Enable the _Resources settings in XBMC4Gamers.
+Runtime config file, virtual EEPROM, Xbox Live block, patch-back MS key.
+Tri-boot and King boot (dual boot stays).
+clock.xbe check, and the old .bin settings files.
 
-## Building
-
-You need the **Microsoft Xbox Development Kit (XDK)** with Visual Studio .NET
-2003. The XDK is **not** included and is not part of this project.
-
-- `make_nkpconfig.bat` (double click works if the `XDK` variable is set), or
-- open `NKPConfig.vcproj` and build `Release | Xbox`.
-
-The result is `NKPConfig\default.xbe` (Title ID `4E4B0012`) with the icon inside
-(`titleimage.bmp` → `bundler` → `/TITLEIMAGE`).
-
-## Files
-
-| File | |
-|---|---|
-| `nkpconfig.cpp` | program: screen, controller, menus, browser, CCI tool |
-| `nkpini.cpp/.h` | read, check and write `nkpatcher.ini` (plain C) |
-| `ccipatch.cpp/.h` | CCI loader patch with its own SHA1 (plain C) |
-| `font.h` | 8x16 font from DejaVu Sans Mono |
-| `titleimage.bmp`, `titleimage.rdf` | icon inside the XBE |
-| `unzip_store.vbs` | unpacks `_resources.zip` (made with no compression) when building |
-| `_resources.zip` | `default.jpg` (icon for the dashboards) and the XBMC4Gamers artwork, screenshots and synopsis (unpacked by `make_nkpconfig.bat`) |
-| `LEEME.txt` | full notes (Spanish) |
-
-## Credits
-
-- **soilengreen and Claude (Anthropic), 2026**: NKPConfig and NKPatcher 1.2.
-- **rmenhal**: the original NKPatcher.
-- **Team Resurgent**: CCI format and Repackinator / Hermes loader.
-- **DejaVu fonts / Bitstream**: the font used in `font.h`.
-
-If any credit is missing or wrong, please accept my apologies and let me know
-so I can correct it.
-
-## License
-
-NKPConfig is free software under the **GNU General Public License version 2**
-(see `COPYING`). The font in `font.h` keeps its own license (Bitstream Vera /
-DejaVu, see `LICENSE-font.txt`).
+Credits: soilengreen and Claude (Anthropic), 2026, on top of rmenhal's NKPatcher and Xman954's 1.1. A full credits section is in
