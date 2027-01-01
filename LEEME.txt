@@ -1,12 +1,28 @@
-NKPConfig 2.22 - editor de nkpatcher.ini para la Xbox
-NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+NKPConfig 2.23 - editor de nkpatcher.ini para la Xbox
+NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
 =============================================================================
 
+ 2.23 (2027-01-01): VIDEO FIX. Algunos juegos (The Warriors) se cuelgan
+ si se lanzan desde un dash que estaba en 720p (UnleashX, XBMC...) y van
+ bien desde EvoX: les falta la imagen que EvoX deja guardada al lanzar un
+ XBE. VideoFix (otro proyecto, make_videofix.bat con el XDK) pone el video
+ en 480p, deja su imagen guardada y lanza unfixed_game.xbe. Copiar
+ VideoFix\videofix.bin a la carpeta de NKPConfig (como attach.bin).
+  - Nueva linea VIDEO FIX (A): eliges la carpeta de un juego; su
+    default.xbe pasa a unfixed_game.xbe y VideoFix, con el Title
+    ID, el titulo y el icono del juego, es el nuevo default.xbe. Si ya esta
+    puesto, A lo quita (unfixed_game.xbe vuelve a default.xbe).
+  - CCI LOADERS: The Warriors recibe VIDEO FIX solo al parchear su loader
+    (el loader parcheado queda como unfixed_game.xbe). Una carpeta
+    parcheada antes tambien lo recibe. Restaurar borra tambien
+    unfixed_game.xbe. Sin videofix.bin se parchea como siempre (lo
+    dice el informe).
  2.22: VIDEO tiene un valor nuevo, "480p auto" (VIDEO = 3, NKPatcher 1.2
  U34): fuerza 480p solo si el 480p esta marcado en el dashboard. Para los
  juegos que piden 480i aunque el dash tenga 480p (Antz Extreme Racing,
  SpongeBob, Broken Sword, Catwoman, Hitman 2, I-Ninja...). Orden en
- pantalla: default, 480p auto, 480p forced, VGA; por defecto 480p auto.
+ pantalla: default, 480p auto, 480p forced, VGA; por defecto 480p auto
+ (como NKPatcher 1.2 U35).
  La lista ya no muestra numeros, solo nombres (on / off, level 1-5, F /
  F + G, UDMA 3 (44 MB/s)...; en el IGR solo los botones). En el
  nkpatcher.ini se siguen guardando los numeros de siempre. Quitado del

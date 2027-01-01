@@ -1,7 +1,7 @@
 // ccipatch.cpp - patch of the CCI loader (Repackinator "Hermes attach")
-// NKPConfig 2.22 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.23 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
 //
-// Copyright (C) 2026 soilengreen and Claude (Anthropic)
+// Copyright (C) 2026-2027 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
 // under the terms of the GNU General Public License version 2 as published
 // by the Free Software Foundation. It is distributed WITHOUT ANY WARRANTY;
@@ -306,5 +306,142 @@ int ccipatch_upgrade(const unsigned char *old, unsigned long oldlen,
 	if (ccipatch_bytes(out, mlen, NULL) != CP_PATCHED)
 		return CP_UNKNOWN;
 	*outlen = mlen;
+	return CP_PATCHED;
+}
+
+// ---------------------------------------------------------------------------
+// 2.23: VIDEO FIX
+// ---------------------------------------------------------------------------
+
+static void p32(unsigned char *b, unsigned long v)
+{
+	b[0] = (unsigned char)v; b[1] = (unsigned char)(v >> 8);
+	b[2] = (unsigned char)(v >> 16); b[3] = (unsigned char)(v >> 24);
+}
+
+// offset of the certificate in the file, or 0
+static unsigned long cert_at(const unsigned char *b, unsigned long len)
+{
+	unsigned long base, c;
+	if (len < 0x180 || memcmp(b, "XBEH", 4))
+		return 0;
+	base = u32(b + 0x104);
+	c = u32(b + 0x118) - base;
+	if (c < 0x178 || c + 0x5C > len)
+		return 0;
+	return c;
+}
+
+unsigned long xbe_title_id(const unsigned char *b, unsigned long len)
+{
+	unsigned long c = cert_at(b, len);
+	return c ? u32(b + c + 8) : 0;
+}
+
+void xbe_title_name(const unsigned char *b, unsigned long len, char *out, int max)
+{
+	unsigned long c = cert_at(b, len);
+	int i, n = 0;
+	if (max <= 0)
+		return;
+	if (c)
+		for (i = 0; i < 40 && n < max - 1; i++) {
+			unsigned int w = b[c + 0x0C + 2 * i] | (b[c + 0x0D + 2 * i] << 8);
+			if (!w)
+				break;
+			out[n++] = (w >= 0x20 && w < 0x7F) ? (char)w : '?';
+		}
+	out[n] = 0;
+}
+
+int videofix_is(const unsigned char *b, unsigned long len)
+{
+	static const char t[] = VF_TARGET;
+	unsigned long i, l = sizeof(t) - 1;
+	if (!cert_at(b, len))
+		return 0;
+	for (i = 0; i + l <= len; i++)
+		if (b[i] == (unsigned char)t[0] && !memcmp(b + i, t, l))
+			return 1;
+	return 0;
+}
+
+static const unsigned long g_vf_list[] = {
+	0x5454009B,		// The Warriors (NTSC and PAL)
+	0
+};
+
+int videofix_auto(unsigned long title_id)
+{
+	int i;
+	for (i = 0; g_vf_list[i]; i++)
+		if (g_vf_list[i] == title_id)
+			return 1;
+	return 0;
+}
+
+int videofix_make(const unsigned char *game, unsigned long glen,
+		  const unsigned char *vf, unsigned long vlen,
+		  unsigned char *out, unsigned long outmax, unsigned long *outlen)
+{
+	unsigned long gbase, vbase, gc, vc, gcs, vcs, n, len = vlen;
+	long gi, vi;
+
+	if (!videofix_is(vf, vlen) || vlen > outmax)
+		return CP_UNKNOWN;
+	gc = cert_at(game, glen);
+	vc = cert_at(vf, vlen);
+	if (!gc || !vc)
+		return CP_UNKNOWN;
+	memcpy(out, vf, vlen);
+	gbase = u32(game + 0x104);
+	vbase = u32(out + 0x104);
+
+	// certificate: everything after its size field, as far as both have it
+	gcs = u32(game + gc);
+	vcs = u32(out + vc);
+	n = gcs < vcs ? gcs : vcs;
+	if (n < CERT_OLD_SIZE || gc + n > glen || vc + n > vlen)
+		return CP_UNKNOWN;
+	memcpy(out + vc + 4, game + gc + 4, n - 4);
+
+	// icon: only if both have a $$XTIMAGE section (if not, VideoFix's)
+	gi = find_section(game, glen, "$$XTIMAGE");
+	vi = find_section(out, vlen, "$$XTIMAGE");
+	if (gi >= 0 && vi >= 0) {
+		const unsigned char *gh = game + (u32(game + 0x120) - gbase) + gi * 0x38;
+		unsigned char *vh = out + (u32(out + 0x120) - vbase) + vi * 0x38;
+		unsigned long gra = u32(gh + 0x0C), grs = u32(gh + 0x10);
+		unsigned long vra = u32(vh + 0x0C), vrs = u32(vh + 0x10);
+		if (gra + grs > glen || vra + vrs > vlen || grs == 0)
+			return CP_UNKNOWN;
+		if (grs <= vrs) {			// it fits where it is
+			memcpy(out + vra, game + gra, grs);
+			memset(out + vra + grs, 0, vrs - grs);
+		} else {				// to the end of the file
+			unsigned long nsec = u32(out + 0x11C), so = u32(out + 0x120) - vbase;
+			unsigned long ra = (vlen + 0xFFF) & ~0xFFFUL, va = 0, i;
+			if (ra + grs > outmax)
+				return CP_UNKNOWN;
+			for (i = 0; i < nsec; i++) {	// after the last section
+				const unsigned char *h = out + so + i * 0x38;
+				unsigned long e = u32(h + 4) + u32(h + 8);
+				if (e > va)
+					va = e;
+			}
+			va = (va + 0xFFF) & ~0xFFFUL;
+			memset(out + vlen, 0, ra - vlen);
+			memcpy(out + ra, game + gra, grs);
+			p32(vh + 0x04, va);
+			p32(vh + 0x0C, ra);
+			len = ra + grs;
+			if (va + grs - vbase > u32(out + 0x10C))
+				p32(out + 0x10C, va + grs - vbase);	// SizeOfImage
+		}
+		p32(vh + 0x08, grs);			// virtual size
+		p32(vh + 0x10, grs);			// raw size
+		section_digest(out, len, (unsigned long)vi);
+	}
+	*outlen = len;
 	return CP_PATCHED;
 }

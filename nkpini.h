@@ -1,7 +1,7 @@
 // nkpini.h - read / check / write nkpatcher.ini (NKPatcher 1.2)
-// NKPConfig 2.21 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.23 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
 //
-// Copyright (C) 2026 soilengreen and Claude (Anthropic)
+// Copyright (C) 2026-2027 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
 // under the terms of the GNU General Public License version 2 as published
 // by the Free Software Foundation. It is distributed WITHOUT ANY WARRANTY;

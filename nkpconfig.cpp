@@ -1,7 +1,7 @@
 // nkpconfig.cpp - NKPConfig: editor of E:\NKP12\nkpatcher.ini on the Xbox
-// NKPConfig 2.22 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.23 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
 //
-// Copyright (C) 2026 soilengreen and Claude (Anthropic)
+// Copyright (C) 2026-2027 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
 // under the terms of the GNU General Public License version 2 as published
 // by the Free Software Foundation. It is distributed WITHOUT ANY WARRANTY;
@@ -19,12 +19,19 @@
 //   Y                DASH: on-screen keyboard
 //   X                IGR: OFF / back to the previous value
 //   A                CCI LOADERS: patch / restore the Repackinator loaders
+//                    (2.23: The Warriors also gets VIDEO FIX, see below)
+//   A                VIDEO FIX (2.23): install / remove VideoFix in the
+//                    folder of a game (videofix.bin next to NKPConfig): the
+//                    game's default.xbe becomes unfixed_game.xbe and
+//                    VideoFix, with the game's title ID, title and icon, is
+//                    the new default.xbe. For games that hang when they are
+//                    launched from a dashboard that was in 720p.
 //   Start            save
 //   Back             exit (asks to save if there are changes), then full
 //                    reboot (2.20: the "launch the dash" choice is gone)
-//   VIDEO (2.22)     order: default, 480p auto (new, NKPatcher 1.2 U34:
-//                    force 480p only if 480p is on in the dashboard; the
-//                    default), 480p forced, VGA. ini values 0, 3, 1, 2.
+//   VIDEO (2.22)     order: default, 480p auto (the default; new,
+//                    NKPatcher 1.2 U34: force 480p only if 480p is on in
+//                    the dashboard), 480p forced, VGA. ini values 0, 3, 1, 2.
 //   (2.22)           the list shows names only, no numbers (on / off,
 //                    level 1-5, F / F + G, UDMA 3 (44 MB/s)...); IGR only
 //                    the buttons. The ini keeps the numbers.
@@ -42,7 +49,7 @@
 #include "ccipatch.h"
 #include "font.h"
 
-#define APP_TITLE	"NKPConfig 2.22 - NKPatcher 1.2 settings"
+#define APP_TITLE	"NKPConfig 2.23 - NKPatcher 1.2 settings"
 #define INI_PATH	"E:\\NKP12\\nkpatcher.ini"
 #define NKP_DIR		"E:\\NKP12"
 
@@ -360,13 +367,14 @@ enum {
 	K_LED, K_FAN, K_VIDEO, K_FLICKER, K_REPEAT, K_SHADOWC, K_HDD, K_UDMA, K_BIOSCHECK, K_DASH,
 	K_DUALBOOT, K_LEDDUAL, K_DASHDUAL, K_IGRDASH, K_IGRGAME, K_IGRFULL,
 	K_CCI,		// not in nkpatcher.ini: tool for the CCI loaders
+	K_VF,		// 2.23: not in nkpatcher.ini: VIDEO FIX
 	K_COUNT
 };
 
 static const char *const g_key_name[K_COUNT] = {
 	"LED", "FAN", "VIDEO", "FLICKER", "REPEATMODE", "SHADOWC", "HDD", "UDMA", "BIOSCHECK", "DASH",
 	"DUALBOOT", "LED_DUALBOOT", "DASH_DUALBOOT", "IGR_DASH", "IGR_GAME",
-	"IGR_FULL", "CCI LOADERS"
+	"IGR_FULL", "CCI LOADERS", "VIDEO FIX"
 };
 
 static const char *const g_key_help[K_COUNT][2] = {
@@ -387,6 +395,7 @@ static const char *const g_key_help[K_COUNT][2] = {
 	{ "IGR: restart the running game.", "A: capture a combination   X: OFF / previous" },
 	{ "IGR: full reboot of the console.", "A: capture a combination   X: OFF / previous" },
 	{ "Loaders of the CCI games (Repackinator default.xbe), like on the PC.", "A: patch them for NKPatcher or restore the originals" },
+	{ "Video loader for a game that hangs if launched from a 720p dash.", "A: choose the folder of the game (install / remove)" },
 };
 
 static NkpIni	g_ini, g_saved;
@@ -433,6 +442,7 @@ static void value_text(int k, char *out)
 	case K_LEDDUAL:	 strcpy(out, g_ini.led_dual); break;
 	case K_DASHDUAL: strcpy(out, g_ini.dash_dual); break;
 	case K_CCI:	 strcpy(out, "patch / restore  (A)"); break;
+	case K_VF:	 strcpy(out, "install / remove  (A)"); break;
 	default:
 		if (!strcmp(igr_field(k), "OFF")) { strcpy(out, "OFF"); break; }
 		nkpini_igr_names(igr_field(k), names, sizeof(names));
@@ -580,13 +590,12 @@ static void draw_list(int sel, int top)
 		text(COL(16), y, v, C_VALUE);
 	}
 	(void)top;
-	fill(COL(0), ROW(20) + 6, SCR_W - 2 * MARGIN_X, 2, C_DIM);	// 2.21: one line more
-	text(COL(0), ROW(21), g_key_help[sel][0], C_TEXT);
-	text(COL(0), ROW(22), g_key_help[sel][1], C_DIM);
+	fill(COL(0), ROW(21) + 6, SCR_W - 2 * MARGIN_X, 2, C_DIM);	// 2.23: one line more
+	text(COL(0), ROW(22), g_key_help[sel][0], C_TEXT);
+	text(COL(0), ROW(23), g_key_help[sel][1], C_DIM);
 	if (g_status[0])
-		text(COL(0), ROW(23), g_status, g_status_color);
-	text(COL(0), ROW(24), "Up/Down: select   Left/Right: change   A: edit", C_DIM);
-	text(COL(0), ROW(25), "Start: save   Back: exit", C_DIM);
+		text(COL(0), ROW(24), g_status, g_status_color);
+	text(COL(0), ROW(25), "Up/Down: select  Left/Right: change  A: edit  Start: save  Back: exit", C_DIM);
 }
 
 static void draw_box(int r0, int r1)
@@ -1032,6 +1041,11 @@ static BOOL save()
 //           patched one is written as default.xbe. A folder that already
 //           has default.xbe.cerbios is taken as patched.
 //  Restore: default.xbe.cerbios goes back to default.xbe.
+//  2.23: games of the VIDEO FIX list (The Warriors): the patched loader is
+//           written as unfixed_game.xbe and VideoFix (videofix.bin,
+//           with the game's title ID, title and icon) as default.xbe; a
+//           folder patched before gets VideoFix too. Restore also deletes
+//           unfixed_game.xbe. Without videofix.bin, as before.
 // ---------------------------------------------------------------------------
 
 #define CC_BC		"default.xbe.cerbios"	// original (the one for Cerbios)
@@ -1041,12 +1055,16 @@ static BOOL save()
 #define CC_XBE_MAX	(8 * 1024 * 1024)	// new loaders are about 3.5 MB
 
 #define CC_MODEL	"D:\\attach.bin"	// 2.19: modern loader (model), next to NKPConfig
+#define VF_MODEL	"D:\\videofix.bin"	// 2.23: VideoFix, next to NKPConfig
+#define VF_TMP		"default.xbe.nkpvf"	// 2.23: only while removing VideoFix
 
 typedef struct CcCount {
 	int	todo, already, unknown, errors, done;
 	int	upgrade;		// 2.19: old loaders to make modern
 	int	upgraded;		// 2.19: made modern
 	int	old_left;		// 2.19: old loaders only patched (no model)
+	int	vf, vf_done;		// 2.23: VIDEO FIX to add / added
+	int	vf_nomodel;		// 2.23: games of the list, no videofix.bin
 } CcCount;
 
 static char		g_cc_dir[CC_MAX][300];	// folders to change
@@ -1059,6 +1077,11 @@ static unsigned char	*g_cc_model;		// 2.19: attach.bin
 static unsigned long	g_cc_mlen;		//       its size (0 = none)
 static int		g_cc_mstate;		//       0 none, 1 ok, 2 not valid
 static unsigned char	*g_cc_out;		//       the new loader
+static char		g_cc_vf[CC_MAX];	// 2.23: 1 = patch + VIDEO FIX, 2 = only VIDEO FIX
+static unsigned char	*g_vf_model;		// 2.23: videofix.bin
+static unsigned long	g_vf_mlen;
+static int		g_vf_mstate;		//       0 none, 1 ok, 2 not valid
+static unsigned char	*g_vf_out;		//       VideoFix for one game
 
 static void cc_problem(const char *dir, const char *why)
 {
@@ -1075,6 +1098,12 @@ static int ends_with(const char *n, const char *ext)	// case-insensitive
 {
 	int l = (int)strlen(n), e = (int)strlen(ext);
 	return l > e && !name_cmp(n + l - e, ext);
+}
+
+static BOOL file_exists(const char *path)
+{
+	DWORD a = GetFileAttributes(path);
+	return a != 0xFFFFFFFF && !(a & FILE_ATTRIBUTE_DIRECTORY);
 }
 
 // files of one folder: any .cci, default.xbe, default.xbe.cerbios
@@ -1125,6 +1154,22 @@ static unsigned long cc_read(const char *dir)
 	fseek(f, 0, SEEK_SET);
 	if (len == 0 || len > CC_XBE_MAX || fread(g_cc_buf, 1, len, f) != len)
 		len = 0;
+	fclose(f);
+	return len;
+}
+
+// 2.23: only the first 4 KB of default.xbe (header and certificate)
+static unsigned long cc_read_head(const char *dir)
+{
+	char path[300];
+	unsigned long len;
+	FILE *f;
+
+	cc_join(path, dir, "default.xbe");
+	f = fopen(path, "rb");
+	if (!f)
+		return 0;
+	len = (unsigned long)fread(g_cc_buf, 1, 4096, f);
 	fclose(f);
 	return len;
 }
@@ -1186,27 +1231,62 @@ static void cc_scan_root(const char *root, BOOL restore, CcCount *c)
 		if (restore) {
 			if (!bc)
 				continue;
+			if (g_cc_n < CC_MAX)
+				g_cc_vf[g_cc_n] = 0;
 		} else {
 			if (!cci || !xbe)
 				continue;
+			unsigned long len;
+			int r, vf = 0;
 			if (bc) {			// done before
 				c->already++;
+				// 2.23: VIDEO FIX for a game of the list patched before
+				char prob[300];
+				cc_join(prob, dir, VF_TARGET);
+				if (file_exists(prob))
+					continue;
+				len = cc_read_head(dir);	// only the header: fast
+				if (!len || !videofix_auto(xbe_title_id(g_cc_buf, len)))
+					continue;
+				if (g_vf_mstate != 1) {
+					c->vf_nomodel++;
+					continue;
+				}
+				if (g_cc_n >= CC_MAX) {
+					cc_problem(dir, "too many folders: run it again");
+					continue;
+				}
+				g_cc_up[g_cc_n] = 0;
+				g_cc_vf[g_cc_n] = 2;
+				strcpy(g_cc_dir[g_cc_n++], dir);
+				c->todo++;
+				c->vf++;
 				continue;
 			}
-			unsigned long len = cc_read(dir);
-			int r;
+			len = cc_read(dir);
 			if (!len) {
 				c->errors++;
 				cc_problem(dir, "could not read default.xbe");
 				continue;
 			}
+			if (videofix_auto(xbe_title_id(g_cc_buf, len))) {	// 2.23
+				if (g_vf_mstate == 1) {
+					vf = 1;
+					c->vf++;
+				} else {
+					c->vf_nomodel++;
+				}
+			}
 			if (ccipatch_is_old(g_cc_buf, len)) {
 				if (g_cc_mstate == 1) {		// make it modern
 					if (g_cc_n >= CC_MAX) {
 						cc_problem(dir, "too many folders: run it again");
+						if (vf)
+							c->vf--;
 						continue;
 					}
 					g_cc_up[g_cc_n] = 1;
+					g_cc_vf[g_cc_n] = (char)vf;
 					strcpy(g_cc_dir[g_cc_n++], dir);
 					c->todo++;
 					c->upgrade++;
@@ -1215,6 +1295,11 @@ static void cc_scan_root(const char *root, BOOL restore, CcCount *c)
 				c->old_left++;
 			}
 			r = ccipatch_bytes(g_cc_buf, len, NULL);
+			if (r == CP_ALREADY || r != CP_PATCHED) {
+				if (vf)
+					c->vf--;
+				vf = 0;
+			}
 			if (r == CP_ALREADY) {
 				c->already++;
 				continue;
@@ -1224,6 +1309,13 @@ static void cc_scan_root(const char *root, BOOL restore, CcCount *c)
 				cc_problem(dir, r == CP_NOHERMES ? "not the Hermes loader" : "loader not recognised");
 				continue;
 			}
+			if (g_cc_n >= CC_MAX) {
+				cc_problem(dir, "too many folders: run it again");
+				if (vf)
+					c->vf--;
+				continue;
+			}
+			g_cc_vf[g_cc_n] = (char)vf;
 		}
 		if (g_cc_n >= CC_MAX) {
 			cc_problem(dir, "too many folders: run it again");
@@ -1267,13 +1359,112 @@ static void cc_load_model()
 	fclose(f);
 }
 
-// up = 1: old loader, the new one is made from attach.bin (2.19)
-static BOOL cc_patch_one(const char *dir, int up)
+// 2.23: reads D:\\videofix.bin (VideoFix) once
+static void vf_load_model()
 {
-	char xbe[300], bc[300];
-	unsigned long len = cc_read(dir), olen = 0;
+	FILE *f;
+	long len;
+
+	if (g_vf_mstate == 1)
+		return;
+	g_vf_mstate = 0;
+	f = fopen(VF_MODEL, "rb");
+	if (!f)
+		return;				// no videofix.bin
+	fseek(f, 0, SEEK_END);
+	len = ftell(f);
+	fseek(f, 0, SEEK_SET);
+	g_vf_mstate = 2;
+	if (len > 0 && len <= CC_XBE_MAX / 2) {
+		if (!g_vf_model)
+			g_vf_model = (unsigned char *)malloc(CC_XBE_MAX / 2);
+		if (!g_vf_out)
+			g_vf_out = (unsigned char *)malloc(CC_XBE_MAX);
+		if (g_vf_model && g_vf_out &&
+		    fread(g_vf_model, 1, (size_t)len, f) == (size_t)len &&
+		    videofix_is(g_vf_model, (unsigned long)len)) {
+			g_vf_mlen = (unsigned long)len;
+			g_vf_mstate = 1;
+		}
+	}
+	fclose(f);
+}
+
+// 2.23: VideoFix for 'game' (title ID, title, icon) into g_vf_out
+static BOOL vf_build(const unsigned char *game, unsigned long glen, unsigned long *len)
+{
+	return g_vf_mstate == 1 &&
+	       videofix_make(game, glen, g_vf_model, g_vf_mlen, g_vf_out,
+			     CC_XBE_MAX, len) == CP_PATCHED;
+}
+
+// 2.23: the default.xbe of 'dir' (already in g_cc_buf, len) becomes
+// unfixed_game.xbe and VideoFix the new default.xbe
+static BOOL vf_install(const char *dir, unsigned long len)
+{
+	char xbe[300], prob[300];
+	unsigned long vlen;
+
+	if (!vf_build(g_cc_buf, len, &vlen)) {
+		cc_problem(dir, "could not make VIDEO FIX");
+		return FALSE;
+	}
+	cc_join(xbe, dir, "default.xbe");
+	cc_join(prob, dir, VF_TARGET);
+	SetFileAttributes(xbe, FILE_ATTRIBUTE_NORMAL);
+	if (file_exists(prob) || !MoveFile(xbe, prob)) {
+		cc_problem(dir, "could not rename default.xbe");
+		return FALSE;
+	}
+	if (!cc_write(xbe, g_vf_out, vlen)) {		// undo
+		DeleteFile(xbe);
+		if (MoveFile(prob, xbe))
+			cc_problem(dir, "could not write VIDEO FIX (left as it was)");
+		else
+			cc_problem(dir, "could not write VIDEO FIX (game is " VF_TARGET ")");
+		return FALSE;
+	}
+	return TRUE;
+}
+
+// 2.23: VideoFix out: unfixed_game.xbe back to default.xbe
+static BOOL vf_remove(const char *dir)
+{
+	char xbe[300], prob[300], tmp[300];
+	BOOL had_xbe;
+
+	cc_join(xbe, dir, "default.xbe");
+	cc_join(prob, dir, VF_TARGET);
+	cc_join(tmp, dir, VF_TMP);
+	SetFileAttributes(xbe, FILE_ATTRIBUTE_NORMAL);
+	DeleteFile(tmp);
+	had_xbe = MoveFile(xbe, tmp);			// keep it until the end
+	if (!MoveFile(prob, xbe)) {
+		if (had_xbe)
+			MoveFile(tmp, xbe);
+		cc_problem(dir, "could not rename " VF_TARGET);
+		return FALSE;
+	}
+	if (had_xbe)
+		DeleteFile(tmp);
+	return TRUE;
+}
+
+// up = 1: old loader, the new one is made from attach.bin (2.19)
+// vf = 1: and VIDEO FIX in front (2.23); vf = 2: only VIDEO FIX
+static BOOL cc_patch_one(const char *dir, int up, int vf)
+{
+	char xbe[300], bc[300], prob[300];
+	unsigned long len = cc_read(dir), olen = 0, vlen = 0;
 	const unsigned char *data = g_cc_buf;
 
+	if (vf == 2) {					// 2.23: patched before
+		if (!len) {
+			cc_problem(dir, "could not read default.xbe");
+			return FALSE;
+		}
+		return vf_install(dir, len);
+	}
 	if (up) {
 		if (!len || ccipatch_upgrade(g_cc_buf, len, g_cc_model, g_cc_mlen,
 					     g_cc_out, &olen) != CP_PATCHED) {
@@ -1286,12 +1477,29 @@ static BOOL cc_patch_one(const char *dir, int up)
 		cc_problem(dir, "could not read default.xbe");
 		return FALSE;
 	}
+	if (vf && !vf_build(data, len, &vlen)) {	// 2.23
+		cc_problem(dir, "could not make VIDEO FIX");
+		return FALSE;
+	}
 	cc_join(xbe, dir, "default.xbe");
 	cc_join(bc, dir, CC_BC);
+	cc_join(prob, dir, VF_TARGET);
 	SetFileAttributes(xbe, FILE_ATTRIBUTE_NORMAL);
 	if (!MoveFile(xbe, bc)) {
 		cc_problem(dir, "could not rename default.xbe");
 		return FALSE;
+	}
+	if (vf) {					// 2.23: loader + VideoFix
+		if (!cc_write(prob, data, len) || !cc_write(xbe, g_vf_out, vlen)) {
+			DeleteFile(xbe);
+			DeleteFile(prob);
+			if (MoveFile(bc, xbe))
+				cc_problem(dir, "could not write (original left as it was)");
+			else
+				cc_problem(dir, "could not write (original is " CC_BC ")");
+			return FALSE;
+		}
+		return TRUE;
 	}
 	if (!cc_write(xbe, data, len)) {		// undo
 		DeleteFile(xbe);
@@ -1323,12 +1531,15 @@ static BOOL cc_restore_one(const char *dir)
 	}
 	if (had_xbe)
 		DeleteFile(tmp);
+	cc_join(tmp, dir, VF_TARGET);			// 2.23: VIDEO FIX out too
+	SetFileAttributes(tmp, FILE_ATTRIBUTE_NORMAL);
+	DeleteFile(tmp);
 	return TRUE;
 }
 
 static void cc_report(const char *title, BOOL restore, const CcCount *c)
 {
-	int top = 0, rows = 8;
+	int top = 0, rows = 7;			// 2.23: 7 (one line more above)
 	wait_release();
 	for (;;) {
 		char s[96];
@@ -1361,21 +1572,30 @@ static void cc_report(const char *title, BOOL restore, const CcCount *c)
 			else
 				s[0] = 0;
 			text(COL(2), ROW(9), s, g_cc_mstate == 2 ? C_WARN : C_TEXT);
+			// 2.23: VIDEO FIX (The Warriors)
+			if (c->vf_done || c->vf)
+				sprintf(s, "VIDEO FIX added (The Warriors): %d", c->vf_done);
+			else if (c->vf_nomodel)
+				sprintf(s, g_vf_mstate == 2 ? "videofix.bin not valid: VIDEO FIX not added: %d" :
+					"No videofix.bin: VIDEO FIX not added: %d", c->vf_nomodel);
+			else
+				s[0] = 0;
+			text(COL(2), ROW(10), s, c->vf_nomodel ? C_WARN : C_TEXT);
 		}
 		sprintf(s, "Errors: %d", c->errors);
 		text(COL(2), ROW(8), s, c->errors ? C_WARN : C_TEXT);
 		if (g_cc_np) {
-			text(COL(0), ROW(10), "Folders with problems:", C_TEXT);
+			text(COL(0), ROW(12), "Folders with problems:", C_TEXT);
 			for (int i = top; i < g_cc_np && i < CC_PROB && i < top + rows; i++) {
 				char line[80];
 				strcpy(line, g_cc_prob[i]);
 				line[(SCR_W - 2 * MARGIN_X) / FONT_W - 2] = 0;
-				text(COL(2), ROW(11 + i - top), line, C_WARN);
+				text(COL(2), ROW(13 + i - top), line, C_WARN);
 			}
 			if (g_cc_np > rows)
 				text(COL(0), ROW(20), "Up/Down: more", C_DIM);
 		} else if (!c->todo && !c->already) {
-			text(COL(0), ROW(10), restore ? "No folders with " CC_BC "." :
+			text(COL(0), ROW(12), restore ? "No folders with " CC_BC "." :
 			     "No folders with a .cci and a default.xbe.", C_DIM);
 		}
 		text(COL(0), ROW(24), "A / B: back", C_DIM);
@@ -1436,8 +1656,10 @@ static void cci_loaders()
 	}
 	memset(&c, 0, sizeof(c));
 	g_cc_n = g_cc_np = 0;
-	if (!restore)
+	if (!restore) {
 		cc_load_model();
+		vf_load_model();			// 2.23
+	}
 	for (i = 0; i < nroots; i++)
 		cc_scan_root(roots[i], restore, &c);
 
@@ -1445,6 +1667,8 @@ static void cci_loaders()
 		char l2[96];
 		if (restore)
 			sprintf(l2, "%d to restore", c.todo);
+		else if (c.vf)				// 2.23
+			sprintf(l2, "%d to do (%d VIDEO FIX), %d already", c.todo, c.vf, c.already);
 		else if (c.upgrade)
 			sprintf(l2, "%d to patch (%d made modern), %d already", c.todo, c.upgrade, c.already);
 		else
@@ -1457,10 +1681,13 @@ static void cci_loaders()
 		}
 		for (i = 0; i < g_cc_n; i++) {
 			cc_progress(restore ? "Restoring..." : "Patching...", g_cc_dir[i], i, g_cc_n);
-			if (restore ? cc_restore_one(g_cc_dir[i]) : cc_patch_one(g_cc_dir[i], g_cc_up[i])) {
+			if (restore ? cc_restore_one(g_cc_dir[i]) :
+			    cc_patch_one(g_cc_dir[i], g_cc_up[i], g_cc_vf[i])) {
 				c.done++;
 				if (!restore && g_cc_up[i])
 					c.upgraded++;
+				if (!restore && g_cc_vf[i])
+					c.vf_done++;
 			} else {
 				c.errors++;
 			}
@@ -1469,6 +1696,84 @@ static void cci_loaders()
 	cc_report(restore ? "Restore the CCI loaders" : "Patch the CCI loaders", restore, &c);
 	if (c.done)
 		status(restore ? "CCI loaders restored." : "CCI loaders patched.", C_OK);
+}
+
+// ---------------------------------------------------------------------------
+//  VIDEO FIX (2.23): VideoFix (videofix.bin) in front of one game
+//
+//  Install: default.xbe -> unfixed_game.xbe, and VideoFix with the
+//           game's title ID, title and icon as the new default.xbe.
+//  Remove:  unfixed_game.xbe goes back to default.xbe.
+// ---------------------------------------------------------------------------
+
+static void video_fix()
+{
+	static char folder[300] = "";
+	char xbe[300], prob[300], name[44], l1[96], l2[96];
+	unsigned long len;
+	DWORD b;
+
+	if (!browse_folder("VIDEO FIX: choose the folder of the game", folder))
+		return;
+	if (strlen(folder) + sizeof(VF_TARGET) + 2 > sizeof(xbe)) {
+		status("Folder name too long.", C_WARN);
+		return;
+	}
+	if (!g_cc_buf)
+		g_cc_buf = (unsigned char *)malloc(CC_XBE_MAX);
+	if (!g_cc_buf) {
+		status("Not enough memory.", C_WARN);
+		return;
+	}
+	g_cc_np = 0;
+	cc_join(xbe, folder, "default.xbe");
+	cc_join(prob, folder, VF_TARGET);
+	len = file_exists(xbe) ? cc_read(folder) : 0;
+
+	if (file_exists(prob)) {			// installed: remove it?
+		if (!len || !videofix_is(g_cc_buf, len)) {
+			status(VF_TARGET " is there, but default.xbe is not VIDEO FIX.", C_WARN);
+			return;
+		}
+		xbe_title_name(g_cc_buf, len, name, sizeof(name));
+		_snprintf(l1, sizeof(l1) - 1, "VIDEO FIX is installed: %s", name);
+		l1[sizeof(l1) - 1] = 0;
+		l1[(SCR_W - 2 * MARGIN_X) / FONT_W - 6] = 0;
+		b = dialog(l1, "A: remove it (" VF_TARGET " back)", "B: back", B_A | B_B);
+		if (b != B_A)
+			return;
+		if (vf_remove(folder))
+			status("VIDEO FIX removed.", C_OK);
+		else
+			status("Could not remove VIDEO FIX.", C_WARN);
+		return;
+	}
+	if (!len) {
+		status("No default.xbe in that folder (or it can not be read).", C_WARN);
+		return;
+	}
+	if (videofix_is(g_cc_buf, len)) {
+		status("default.xbe is VIDEO FIX, but " VF_TARGET " is missing.", C_WARN);
+		return;
+	}
+	vf_load_model();
+	if (g_vf_mstate != 1) {
+		status(g_vf_mstate == 2 ? "videofix.bin is not VIDEO FIX." :
+		       "No videofix.bin in the NKPConfig folder.", C_WARN);
+		return;
+	}
+	xbe_title_name(g_cc_buf, len, name, sizeof(name));
+	_snprintf(l1, sizeof(l1) - 1, "VIDEO FIX for: %s", name[0] ? name : "(no title)");
+	l1[sizeof(l1) - 1] = 0;
+	l1[(SCR_W - 2 * MARGIN_X) / FONT_W - 6] = 0;
+	sprintf(l2, "Title ID %08lX: default.xbe -> " VF_TARGET, xbe_title_id(g_cc_buf, len));
+	b = dialog(l1, l2, "A: install     B: back", B_A | B_B);
+	if (b != B_A)
+		return;
+	if (vf_install(folder, len))
+		status("VIDEO FIX installed.", C_OK);
+	else
+		status("Could not install VIDEO FIX.", C_WARN);
 }
 
 // 2.20: always a full reboot (NKPatcher runs again with the new settings);
@@ -1561,7 +1866,9 @@ void __cdecl main()
 					status("Dash chosen.", C_OK);
 			} else if (sel == K_CCI) {
 				cci_loaders();
-			} else if (sel >= K_IGRDASH) {
+			} else if (sel == K_VF) {		// 2.23
+				video_fix();
+			} else if (sel >= K_IGRDASH && sel <= K_IGRFULL) {
 				char cap[NKPINI_IGR_MAX];
 				if (igr_capture(g_key_name[sel], cap)) {
 					strcpy(igr_field(sel), cap);

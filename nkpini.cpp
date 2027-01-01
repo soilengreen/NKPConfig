@@ -1,7 +1,7 @@
 // nkpini.cpp - read / check / write nkpatcher.ini (NKPatcher 1.2)
-// NKPConfig 2.22 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig 2.23 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
 //
-// Copyright (C) 2026 soilengreen and Claude (Anthropic)
+// Copyright (C) 2026-2027 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
 // under the terms of the GNU General Public License version 2 as published
 // by the Free Software Foundation. It is distributed WITHOUT ANY WARRANTY;
@@ -148,7 +148,7 @@ void nkpini_defaults(NkpIni *ini)
 	memset(ini, 0, sizeof(*ini));
 	copy(ini->led, "GREEN", sizeof(ini->led));
 	ini->fan = 0;			// default (factory 20 %)
-	ini->video = 3;			// 2.22: 480p auto (NKPatcher 1.2 U34)
+	ini->video = 3;			// 480p auto (as NKPatcher 1.2 U35)
 	ini->flicker = 0;
 	ini->shadowc = 1;
 	ini->hdd = 1;

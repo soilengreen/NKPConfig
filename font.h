@@ -3,7 +3,7 @@
 // free to use, modify and embed; Copyright (c) 2003 Bitstream, Inc.,
 // DejaVu changes are in the public domain).
 // The font keeps that license (see LICENSE-font.txt), not the GPL.
-// NKPConfig - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+// NKPConfig - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
 
 #define FONT_W 8
 #define FONT_H 16

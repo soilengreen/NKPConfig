@@ -1,5 +1,5 @@
 ' unzip_store.vbs - unpacks a zip made WITHOUT compression ("store")
-' NKPConfig - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026
+' NKPConfig - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
 ' GNU General Public License version 2, see COPYING.
 '
 ' Usage: cscript //nologo unzip_store.vbs file.zip destination_folder
