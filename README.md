@@ -1,7 +1,4 @@
-=============================================================================
- NKPConfig 2.23 - on-console settings editor for NKPatcher 1.2
- soilengreen and Claude (Anthropic) 2026-2027 - GPL v2 - 2027-01-01
-=============================================================================
+ NKPConfig 2.24 - on-console settings editor for NKPatcher 1.2
 
  Edits E:\NKP12\nkpatcher.ini on the console with the controller.
  No PC needed.
@@ -34,8 +31,9 @@
    warning that explains the risk, cleared when you move to another
    setting):
      HDD                            always
-     UDMA                           only going up. Left goes down with no
-                                    warning; LT + A goes one step up.
+     UDMA                           only to UDMA 3 / 4 / 5: hold LT
+                                    (LT + Left / Right, or LT + A). To
+                                    default or auto it changes freely.
      BIOSCHECK, SHADOWC, REPEATMODE only from on to off. From off to on
                                     they change like the other settings
                                     (Left / Right, or A), with no warning.
@@ -47,6 +45,10 @@
  * UDMA (new in 2.21, needs NKPatcher 1.2 U26): hard disk speed.
      default (33 MB/s)    UDMA 2, the kernel's
      UDMA 3 / 4 / 5       44 / 66 / 100 MB/s, if the disk has it
+     auto (2.24)          the fastest UDMA of the disk if it sees an
+                          80-wire cable, UDMA 2 with a 40-wire one
+                          (needs NKPatcher 1.2 U36; ini: UDMA = AUTO)
+   Order on screen: default, UDMA 3, UDMA 4, UDMA 5, auto.
    UDMA 3 or more needs an 80-wire cable: with the original 40-wire cable
    it can damage the data on the disk. Booting with the tray open
    NKPatcher always uses UDMA 2, so a bad value can be fixed with
@@ -136,10 +138,11 @@
 -----------------------------------------------------------------------------
    Up / Down       choose a setting (also the left stick)
    Left / Right    change the value (not HDD, nor BIOSCHECK, SHADOWC,
-                   REPEATMODE when they are on; UDMA: only Left, down)
+                   REPEATMODE when they are on; UDMA to 3 / 4 / 5 needs
+                   LT held)
    LT + A          HDD, and BIOSCHECK, SHADOWC, REPEATMODE from on to off:
                    change (beware)
-                   UDMA: one step up (beware)
+                   UDMA: one step up (to 3 / 4 / 5: beware)
    LT / RT         FAN in steps of 10 %
    A               BIOSCHECK, SHADOWC, REPEATMODE off: set to on
                    DASH / DASH_DUALBOOT: file browser
