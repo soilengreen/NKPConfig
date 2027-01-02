@@ -1,5 +1,5 @@
 // nkpconfig.cpp - NKPConfig: editor of E:\NKP12\nkpatcher.ini on the Xbox
-// NKPConfig 2.24 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
+// NKPConfig 2.25 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
 //
 // Copyright (C) 2026-2027 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
@@ -37,7 +37,9 @@
 //                    the buttons. The ini keeps the numbers.
 //   UDMA (2.21)      order 2 (default), 3, 4, 5, auto (2.24: the fastest
 //                    if the disk sees an 80-wire cable, NKPatcher 1.2 U36).
-//                    To 2 or auto: free. To 3 / 4 / 5: hold LT (LT + Left /
+//                    2.25: auto only with an 80-wire cable (the disk can
+//                    say 80-wire with the original cable too).
+//                    To 2: free. To 3 / 4 / 5 / auto: hold LT (LT + Left /
 //                    Right, or LT + A one step up); without LT, "Beware".
 //   LT + A           HDD; BIOSCHECK, SHADOWC, REPEATMODE from 1 to 0: change
 //                    (A alone: "Beware" warning). From 0 to 1 they change
@@ -51,7 +53,7 @@
 #include "ccipatch.h"
 #include "font.h"
 
-#define APP_TITLE	"NKPConfig 2.24 - NKPatcher 1.2 settings"
+#define APP_TITLE	"NKPConfig 2.25 - NKPatcher 1.2 settings"
 #define INI_PATH	"E:\\NKP12\\nkpatcher.ini"
 #define NKP_DIR		"E:\\NKP12"
 
@@ -387,7 +389,7 @@ static const char *const g_key_help[K_COUNT][2] = {
 	{ "Repeat mode: on = every video mode change is done twice.", "On fixes some 480p games on a v1.6. To off: LT + A (beware)" },
 	{ "ShadowC: on / off.", "To on: Left/Right or A. To off: LT + A (beware)" },
 	{ "Partitions: F = F rest of the disk, F + G = F up to 137 GB + G.", "LT + A: change (beware)" },
-	{ "Disk speed: default (UDMA 2), UDMA 3 / 4 / 5 or auto (cable check).", "UDMA 3-5: hold LT (80-wire cable). Tray open at boot: default." },
+	{ "Disk speed: default (UDMA 2), UDMA 3 / 4 / 5 or auto.", "UDMA 3-5 and auto: only with an 80-wire cable, hold LT." },
 	{ "BIOS check: on (hacked BIOS: only the dash) / off.", "To on: Left/Right or A. To off: LT + A (beware)" },
 	{ "First dash on normal boot (C: E: F: G: X: Y: Z: or \\Device\\...).", "A: browse for the .xbe   Y: type it (on-screen keyboard)" },
 	{ "Dual boot (switch on with the tray open): on / off.", "" },
@@ -436,9 +438,9 @@ static void value_text(int k, char *out)
 	case K_REPEAT:	 strcpy(out, g_ini.repeatmode ? "on" : "off"); break;
 	case K_SHADOWC:	 strcpy(out, g_ini.shadowc ? "on" : "off"); break;
 	case K_HDD:	 strcpy(out, g_ini.hdd == 1 ? "F" : "F + G"); break;
-	case K_UDMA:	 strcpy(out, g_ini.udma == 2 ? "default (33 MB/s)" : g_ini.udma == 3 ? "UDMA 3 (44 MB/s)" :
-			 g_ini.udma == 4 ? "UDMA 4 (66 MB/s)" : g_ini.udma == 5 ? "UDMA 5 (100 MB/s)" :
-			 "auto (fastest with 80-wire)"); break;	// 2.24
+	case K_UDMA:	 strcpy(out, g_ini.udma == 2 ? "default (33 MB/s, stock 40-wire)" : g_ini.udma == 3 ? "UDMA 3 (44 MB/s, 80-wire cable only)" :
+			 g_ini.udma == 4 ? "UDMA 4 (66 MB/s, 80-wire cable only)" : g_ini.udma == 5 ? "UDMA 5 (100 MB/s, 80-wire cable only)" :
+			 "auto (80-wire cable only)"); break;	// 2.24, 2.25
 	case K_BIOSCHECK: strcpy(out, g_ini.bioscheck ? "on" : "off"); break;
 	case K_DASH:	 strcpy(out, g_ini.dash); break;
 	case K_DUALBOOT: strcpy(out, g_ini.dualboot ? "on" : "off"); break;
@@ -514,7 +516,7 @@ static void beware(int k)
 	else if (k == K_HDD)
 		status("Beware: HDD can mount the disk partitions wrong. Hold LT + A.", C_WARN);
 	else if (k == K_UDMA)
-		status("Beware: UDMA 3-5 need an 80-wire cable. Hold LT.", C_WARN);
+		status("Beware: UDMA 3-5 and auto need an 80-wire cable. Hold LT.", C_WARN);
 	else if (k == K_REPEAT)
 		status("Beware: off can scramble some 480p games on a v1.6 Xbox. Hold LT + A.", C_WARN);
 	else
@@ -533,20 +535,20 @@ static void video_step(int d)
 	g_ini.video = order[wrap(n, 0, 3, d)];
 }
 
-// 2.24: UDMA one step (2, 3, 4, 5, auto). To 3 / 4 / 5 only with LT held
-// (80-wire cable); to 2 or auto free. Without LT: the "Beware" message.
+// 2.24: UDMA one step (2, 3, 4, 5, auto). 2.25: to 3 / 4 / 5 / auto only
+// with LT held (80-wire cable); to 2 free. Without LT: the "Beware" message.
 static void change(int k, int d);
 static void udma_move(int d)
 {
 	int t = g_ini.udma + d;
 	if (t < 2 || t > NKPINI_UDMA_AUTO)
 		return;
-	if (t >= 3 && t <= 5 && !(g_held & B_LT)) {
+	if (t >= 3 && !(g_held & B_LT)) {		// 2.25: auto too
 		beware(K_UDMA);
 		return;
 	}
 	change(K_UDMA, d);
-	if (t >= 3 && t <= 5)
+	if (t >= 3)
 		status("Changed. Beware: 80-wire cable only.", C_WARN);
 	else
 		g_status[0] = 0;
@@ -1840,7 +1842,7 @@ void __cdecl main()
 			if (sel != old)
 				g_status[0] = 0;	// the message was for the other line
 		}
-		if (sel == K_UDMA) {			// 2.24: 3-5 only with LT
+		if (sel == K_UDMA) {			// 2.25: 3-5 and auto only with LT
 			if (pressed(B_LEFT))
 				udma_move(-1);
 			if (pressed(B_RIGHT))

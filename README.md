@@ -6,10 +6,11 @@ file browser and patch the CCI loaders of your games, all without a PC.
 
 ## Features
 
-- **UDMA auto** (2.24, NKPatcher 1.2 U36): the fastest UDMA of the disk if
-  it sees an 80-wire cable, UDMA 2 with a 40-wire one (cable check by
-  Rocky5). Order: default (UDMA 2), 3, 4, 5, auto. UDMA 3 / 4 / 5 need LT
-  held. In the ini: `UDMA = AUTO`. The default is still UDMA 2.
+- **UDMA auto** (2.24, NKPatcher 1.2 U36): the fastest UDMA of the disk
+  if it says it sees an 80-wire cable. **Only with an 80-wire cable** (2.25):
+  with the original cable the disk can say 80-wire too. Order: default
+  (UDMA 2), 3, 4, 5, auto. UDMA 3 / 4 / 5 and auto need LT held. In the
+  ini: `UDMA = AUTO`. The default is still UDMA 2.
 - **VIDEO FIX** (2.23): some games (The Warriors) hang when they are
   launched from a dashboard that was in 720p (UnleashX, XBMC...) and are
   fine from EvoX, which leaves its last picture saved for the next XBE.

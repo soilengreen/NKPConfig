@@ -1,5 +1,5 @@
 // nkpini.cpp - read / check / write nkpatcher.ini (NKPatcher 1.2)
-// NKPConfig 2.24 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
+// NKPConfig 2.25 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
 //
 // Copyright (C) 2026-2027 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
@@ -329,8 +329,9 @@ int nkpini_save(const NkpIni *ini, const char *path)
 	L(";   4 / 5 (44 / 66 / 100 MB/s), if the disk has it. 3 or more needs an 80-wire");
 	L(";   cable: with the original 40-wire cable it can damage the data on the disk.");
 	L(";   Booting with the tray open always uses UDMA 2. NKPatcher U26 or later.");
-	L(";   AUTO = the fastest UDMA of the disk if it sees an 80-wire cable, UDMA 2");
-	L(";   with a 40-wire one (cable check by Rocky5). NKPatcher U36 or later.");
+	L(";   AUTO = the fastest UDMA of the disk if it says it sees an 80-wire cable.");
+	L(";   Only with an 80-wire cable: with the original cable the disk can say");
+	L(";   80-wire too. NKPatcher U36 or later.");
 	L("; BIOSCHECK: 1 = check that the BIOS is an original Microsoft one (with a");
 	L(";   hacked BIOS nothing is patched, only the dash starts); 0 = do not check,");
 	L(";   always patch. WARNING: with a hacked BIOS the console will not boot.");

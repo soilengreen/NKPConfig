@@ -1,6 +1,12 @@
-NKPConfig 2.24 - editor de nkpatcher.ini para la Xbox
+NKPConfig 2.25 - editor de nkpatcher.ini para la Xbox
 NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
 =============================================================================
+
+ 2.25 (2027-01-02): UDMA auto solo con cable de 80 hilos. Probado con el
+ cable original: el disco dice que ve uno de 80 hilos y sube igual (error
+ 21). Ahora auto tambien se elige solo con LT pulsado, como UDMA 3 / 4 /
+ 5, con el aviso "Beware: UDMA 3-5 and auto need an 80-wire cable". A
+ default, libre. Necesita NKPatcher 1.2 U36 o superior.
 
  2.24 (2027-01-02): UDMA tiene una opcion mas, auto (NKPatcher 1.2 U36):
  el UDMA mas rapido del disco si este ve un cable de 80 hilos, UDMA 2 con
