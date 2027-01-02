@@ -1,5 +1,5 @@
 // nkpini.h - read / check / write nkpatcher.ini (NKPatcher 1.2)
-// NKPConfig 2.23 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
+// NKPConfig 2.24 - NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
 //
 // Copyright (C) 2026-2027 soilengreen and Claude (Anthropic)
 // This program is free software; you can redistribute it and/or modify it
@@ -16,6 +16,7 @@
 extern "C" {
 #endif
 
+#define NKPINI_UDMA_AUTO	6	// 2.24: UDMA = AUTO (NKPatcher 1.2 U36)
 #define NKPINI_PATH_MAX	128	// DASH / DASH_DUALBOOT (as in NKPatcher)
 #define NKPINI_LED_MAX	24
 #define NKPINI_IGR_MAX	17	// up to 16 hex digits, or "OFF"
@@ -29,7 +30,8 @@ typedef struct NkpIni {
 	int	hdd;				// 1 / 2
 	int	bioscheck;			// 1 check the BIOS / 0 not
 	int	repeatmode;			// 2.20: 1 AvSetDisplayMode twice / 0 once
-	int	udma;				// 2.21: 2 kernel's, 3 / 4 / 5 UDMA
+	int	udma;				// 2.21: 2 kernel's, 3 / 4 / 5 UDMA,
+					// 2.24: 6 = AUTO (NKPINI_UDMA_AUTO)
 	char	dash[NKPINI_PATH_MAX];
 	int	dualboot;			// 0 / 1
 	char	led_dual[NKPINI_LED_MAX];

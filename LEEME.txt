@@ -1,6 +1,12 @@
-NKPConfig 2.23 - editor de nkpatcher.ini para la Xbox
+NKPConfig 2.24 - editor de nkpatcher.ini para la Xbox
 NKPatcher 1.2 - soilengreen and Claude (Anthropic) 2026-2027
 =============================================================================
+
+ 2.24 (2027-01-02): UDMA tiene una opcion mas, auto (NKPatcher 1.2 U36):
+ el UDMA mas rapido del disco si este ve un cable de 80 hilos, UDMA 2 con
+ uno de 40 (comprobacion del cable de Rocky5). Orden: default (UDMA 2),
+ UDMA 3, 4, 5, auto. A 3 / 4 / 5 solo con LT pulsado; a default o auto,
+ libre. En el ini: UDMA = AUTO. Por defecto sigue UDMA 2.
 
  2.23 (2027-01-01): VIDEO FIX. Algunos juegos (The Warriors) se cuelgan
  si se lanzan desde un dash que estaba en 720p (UnleashX, XBMC...) y van
